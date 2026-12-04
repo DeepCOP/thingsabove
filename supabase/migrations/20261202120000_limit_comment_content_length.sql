@@ -5,8 +5,8 @@ language plpgsql
 set search_path = ''
 as $$
 begin
-  if char_length(new.content) > 500 then
-    raise exception 'Comment content cannot exceed 500 characters'
+  if char_length(new.content) > 10000 then
+    raise exception 'Comment content cannot exceed 10000 characters'
       using errcode = 'check_violation';
   end if;
 

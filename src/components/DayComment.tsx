@@ -96,7 +96,7 @@ const DayCommentsFooter = memo(function DayCommentsFooter({
         <View className="flex-row items-end gap-2 pb-2">
           <BottomSheetTextInput
             multiline
-            maxLength={500}
+            maxLength={10000}
             value={text}
             onChangeText={setText}
             placeholder={inputPlaceholder}
