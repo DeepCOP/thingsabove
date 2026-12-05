@@ -1,4 +1,3 @@
-import { useTranslation } from 'react-i18next';
 import { useComments } from '@/src/hooks/useComments';
 import { formatRelativeTime } from '@/src/lib/relativeTime';
 import { useAuth } from '@/src/state/AuthContext';
@@ -12,6 +11,7 @@ import BottomSheet, {
   BottomSheetTextInput,
 } from '@gorhom/bottom-sheet';
 import { createContext, forwardRef, memo, useCallback, useContext, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRealtimeComments } from '../hooks/useRealtimeComments';
@@ -93,13 +93,15 @@ const DayCommentsFooter = memo(function DayCommentsFooter({
           </View>
         )}
 
-        <View className="flex-row items-center gap-2 pb-2">
+        <View className="flex-row items-end gap-2 pb-2">
           <BottomSheetTextInput
+            multiline
+            maxLength={10000}
             value={text}
             onChangeText={setText}
             placeholder={inputPlaceholder}
             placeholderTextColor="#999"
-            className="flex-1 rounded-full bg-gray-200 px-4 py-3 dark:bg-neutral-800 dark:text-white"
+            className="flex-1 min-h-[48px] max-h-[74px] px-4 py-3 leading-5 rounded-2xl bg-gray-100 dark:bg-neutral-900 dark:text-white"
           />
 
           <TouchableOpacity
