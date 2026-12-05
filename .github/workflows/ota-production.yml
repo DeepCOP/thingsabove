@@ -40,3 +40,4 @@ jobs:
         with:
           expo-token: ${{ secrets.EXPO_TOKEN }}
           profile: production
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}

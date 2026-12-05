@@ -1,0 +1,36 @@
+name: Write google-services.json
+description: >-
+  Writes google-services.json from a secret. The file is gitignored, but the runtime
+  version fingerprint hashes its contents, and EAS workers have it (GOOGLE_SERVICES_JSON
+  file secret). Without it here, CI and EAS compute different runtime versions.
+
+inputs:
+  google-services-json:
+    description: Contents of google-services.json (raw JSON or base64). Must match the EAS GOOGLE_SERVICES_JSON secret byte for byte.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Write google-services.json
+      shell: bash
+      env:
+        GOOGLE_SERVICES_JSON: ${{ inputs.google-services-json }}
+      run: |
+        if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+          echo "::error::The GOOGLE_SERVICES_JSON secret is empty or not set."
+          exit 1
+        fi
+        # Accept raw JSON or base64.
+        if printf '%s' "$GOOGLE_SERVICES_JSON" | grep -q '^[[:space:]]*{'; then
+          printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
+        else
+          printf '%s' "$GOOGLE_SERVICES_JSON" | base64 --decode > google-services.json
+        fi
+        # The EAS copy has no trailing newline; strip one if the secret was pasted with it.
+        node -e 'const fs=require("fs");const p="google-services.json";fs.writeFileSync(p,fs.readFileSync(p,"utf8").replace(/\s+$/,""))'
+        node -e 'JSON.parse(require("fs").readFileSync("google-services.json","utf8"))' ||
+          { echo "::error::GOOGLE_SERVICES_JSON is not valid JSON."; exit 1; }
+        # The fingerprint uses this SHA-1. It must equal the EAS secret's hash, or
+        # the build fails with "Runtime version mismatch".
+        echo "google-services.json sha1: $(sha1sum google-services.json | cut -d' ' -f1)"
