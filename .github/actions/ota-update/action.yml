@@ -8,6 +8,9 @@ inputs:
   profile:
     description: EAS build profile, channel and environment (preview or production)
     required: true
+  google-services-json:
+    description: Contents of google-services.json (must match the EAS GOOGLE_SERVICES_JSON secret)
+    required: true
 
 runs:
   using: composite
@@ -33,6 +36,11 @@ runs:
         eas-version: latest
         token: ${{ inputs.expo-token }}
         packager: pnpm
+
+    - name: Write google-services.json
+      uses: ./.github/actions/google-services
+      with:
+        google-services-json: ${{ inputs.google-services-json }}
 
     - name: Check fingerprints
       shell: bash
