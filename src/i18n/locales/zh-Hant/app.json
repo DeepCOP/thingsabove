@@ -214,5 +214,8 @@
   "notificationUnavailable": "通知不可用",
   "invitationNotificationMissingDetails": "此邀請缺少必要資訊，暫時無法開啟。",
   "groupNotificationMissingDetails": "此小組計畫更新缺少必要資訊，暫時無法開啟。",
-  "prayerNotificationMissingDetails": "此代禱鼓勵通知缺少必要資訊，暫時無法開啟。"
+  "prayerNotificationMissingDetails": "此代禱鼓勵通知缺少必要資訊，暫時無法開啟。",
+  "addReaction": "新增回應",
+  "reactWith": "用 {{emoji}} 回應",
+  "removeReaction": "取消 {{emoji}} 回應"
 }

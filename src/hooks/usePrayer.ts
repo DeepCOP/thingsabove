@@ -2,6 +2,7 @@ import {
   addPrayerRequestEncouragement,
   savePrayerRequest,
   setPrayerRequestAnswered,
+  togglePrayerRequestReaction,
   togglePrayerRequestSupport,
   type SavePrayerRequestInput,
 } from '@/src/api/prayerMutations';
@@ -27,6 +28,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { toggleReactionInList } from '../lib/reactions';
 import { COMMUNITY_STALE_TIME } from '../lib/queryCache';
 import { cacheStaleTime } from '../lib/queryCachePolicy';
 import { useRefetchStaleQueryOnFocus } from './useRefreshQueryOnFocus';
@@ -184,6 +186,74 @@ export function useTogglePrayerRequestSupport() {
       );
     },
     onSettled: (_didPray, _error, requestId) => {
+      queryClient.invalidateQueries({ queryKey: prayerRequestsKey(userId) });
+      queryClient.invalidateQueries({ queryKey: prayerRequestKey(userId, requestId) });
+    },
+  });
+}
+
+export function useTogglePrayerRequestReaction() {
+  const { session } = useAuth();
+  const userId = session?.user?.id;
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ requestId, emoji }: { requestId: string; emoji: string }) =>
+      await togglePrayerRequestReaction({ requestId, emoji }),
+    onMutate: async ({ requestId, emoji }) => {
+      await queryClient.cancelQueries({ queryKey: prayerRequestsKey(userId) });
+      await queryClient.cancelQueries({ queryKey: prayerRequestKey(userId, requestId) });
+
+      const previousPrayerRequestLists = queryClient.getQueriesData<
+        InfiniteData<PrayerRequestPage>
+      >({
+        queryKey: prayerRequestsKey(userId),
+      });
+      const previousPrayerRequestDetail = queryClient.getQueryData<PrayerRequestDetail | null>(
+        prayerRequestKey(userId, requestId),
+      );
+
+      queryClient.setQueriesData<InfiniteData<PrayerRequestPage>>(
+        { queryKey: prayerRequestsKey(userId) },
+        (current) =>
+          current
+            ? {
+                ...current,
+                pages: current.pages.map((page) => ({
+                  ...page,
+                  items: page.items.map((item) =>
+                    item.id === requestId
+                      ? { ...item, reactions: toggleReactionInList(item.reactions, emoji) }
+                      : item,
+                  ),
+                })),
+              }
+            : current,
+      );
+
+      queryClient.setQueryData<PrayerRequestDetail | null>(
+        prayerRequestKey(userId, requestId),
+        (current) =>  
+          current
+            ? { ...current, reactions: toggleReactionInList(current.reactions, emoji) }
+            : current,
+      );
+
+      return {
+        previousPrayerRequestLists,
+        previousPrayerRequestDetail,
+      };
+    },
+    onError: (_error, { requestId }, context) => {
+      context?.previousPrayerRequestLists.forEach(([queryKey, data]) => {
+        queryClient.setQueryData(queryKey, data);
+      });
+      queryClient.setQueryData(
+        prayerRequestKey(userId, requestId),
+        context?.previousPrayerRequestDetail,
+      );
+    },
+    onSettled: (_reacted, _error, { requestId }) => {
       queryClient.invalidateQueries({ queryKey: prayerRequestsKey(userId) });
       queryClient.invalidateQueries({ queryKey: prayerRequestKey(userId, requestId) });
     },

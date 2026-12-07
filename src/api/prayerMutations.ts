@@ -48,6 +48,24 @@ export const togglePrayerRequestSupport = async (requestId: string) => {
   return Boolean(data);
 };
 
+/** Returns true when the viewer's reaction was added, false when it was removed. */
+export const togglePrayerRequestReaction = async ({
+  requestId,
+  emoji,
+}: {
+  requestId: string;
+  emoji: string;
+}) => {
+  const { data, error } = await supabase.rpc('toggle_prayer_request_reaction', {
+    p_request_id: requestId,
+    p_emoji: emoji,
+  });
+
+  if (error) throw error;
+
+  return Boolean(data);
+};
+
 export const addPrayerRequestEncouragement = async ({
   requestId,
   content,

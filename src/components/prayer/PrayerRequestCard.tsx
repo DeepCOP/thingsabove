@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import ProfileIdentityRow from '@/src/components/ProfileIdentityRow';
+import ReactionBar from '@/src/components/ReactionBar';
+import { PRAYER_REACTION_EMOJIS } from '@/src/lib/reactions';
 import { formatRelativeTime } from '@/src/lib/relativeTime';
 import { PrayerRequestDetail, PrayerRequestFeedItem } from '@/src/types/types';
 import { getAvatarNameParts, getDisplayName } from '@/src/utils';
@@ -13,6 +15,7 @@ type Props = {
   onPress: () => void;
   onTogglePraying: () => void;
   onEncourage: () => void;
+  onToggleReaction?: (emoji: string) => void;
   onMarkAnswered?: () => void;
   markAnsweredLabel?: string;
   answering?: boolean;
@@ -23,6 +26,7 @@ export default function PrayerRequestCard({
   onPress,
   onTogglePraying,
   onEncourage,
+  onToggleReaction,
   onMarkAnswered,
   markAnsweredLabel,
   answering,
@@ -106,6 +110,15 @@ export default function PrayerRequestCard({
           </View>
         </View>
       </TouchableOpacity>
+
+      {onToggleReaction ? (
+        <ReactionBar
+          className="mt-4"
+          reactions={item.reactions}
+          emojis={PRAYER_REACTION_EMOJIS}
+          onToggle={onToggleReaction}
+        />
+      ) : null}
 
       <View className="mt-5 flex-row items-center justify-between gap-3">
         <TouchableOpacity className="flex-row items-center gap-2" onPress={onTogglePraying}>

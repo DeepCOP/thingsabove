@@ -2,13 +2,16 @@ import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/src/components/LoadingSpinner';
 import ProfileIdentityRow from '@/src/components/ProfileIdentityRow';
 import PrayerEmptyState from '@/src/components/prayer/PrayerEmptyState';
+import ReactionBar from '@/src/components/ReactionBar';
 import {
   useAddPrayerRequestEncouragement,
   usePrayerRequest,
   usePrayerRequestEncouragements,
   useSetPrayerRequestAnswered,
+  useTogglePrayerRequestReaction,
   useTogglePrayerRequestSupport,
 } from '@/src/hooks/usePrayer';
+import { PRAYER_REACTION_EMOJIS } from '@/src/lib/reactions';
 import { formatRelativeTime } from '@/src/lib/relativeTime';
 import { getAvatarNameParts, getDisplayName } from '@/src/utils';
 import { Ionicons } from '@expo/vector-icons';
@@ -37,6 +40,7 @@ export default function PrayerRequestDetailScreen({ requestId }: Props) {
   const detailQuery = usePrayerRequest(requestId);
   const encouragementsQuery = usePrayerRequestEncouragements(requestId);
   const togglePrayerMutation = useTogglePrayerRequestSupport();
+  const toggleReactionMutation = useTogglePrayerRequestReaction();
   const addEncouragementMutation = useAddPrayerRequestEncouragement();
   const markAnsweredMutation = useSetPrayerRequestAnswered();
   const [encouragementText, setEncouragementText] = useState('');
@@ -229,6 +233,13 @@ export default function PrayerRequestDetailScreen({ requestId }: Props) {
               </Text>
             </View>
           </View>
+
+          <ReactionBar
+            className="mt-4"
+            reactions={request.reactions}
+            emojis={PRAYER_REACTION_EMOJIS}
+            onToggle={(emoji) => toggleReactionMutation.mutate({ requestId: request.id, emoji })}
+          />
         </View>
 
         {request.viewer_is_owner ? (

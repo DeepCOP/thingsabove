@@ -1,3 +1,4 @@
+import { normalizeReactions } from '../lib/reactions';
 import { supabase } from '../lib/supabaseClient';
 import {
   PrayerEncouragementListItem,
@@ -33,7 +34,9 @@ export const fetchPrayerRequests = async ({
 
   if (error) throw error;
 
-  const items = (data ?? []) as PrayerRequestFeedItem[];
+  const items = (data ?? []).map(
+    (row): PrayerRequestFeedItem => ({ ...row, reactions: normalizeReactions(row.reactions) }),
+  );
   const lastItem = items.at(-1);
 
   return {
@@ -56,7 +59,11 @@ export const fetchPrayerRequestDetail = async (requestId: string) => {
 
   if (error) throw error;
 
-  return (data?.[0] ?? null) as PrayerRequestDetail | null;
+  const row = data?.[0];
+
+  return row
+    ? ({ ...row, reactions: normalizeReactions(row.reactions) } satisfies PrayerRequestDetail)
+    : null;
 };
 
 export const fetchPrayerRequestEncouragements = async (requestId: string) => {

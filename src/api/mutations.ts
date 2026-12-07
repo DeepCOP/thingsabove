@@ -166,6 +166,24 @@ export const deletePlanDayComment = async ({ commentId }: { commentId: string })
   if (error) throw error;
 };
 
+/** Returns true when the viewer's reaction was added, false when it was removed. */
+export const toggleCommentReaction = async ({
+  commentId,
+  emoji,
+}: {
+  commentId: string;
+  emoji: string;
+}) => {
+  const { data, error } = await supabase.rpc('toggle_comment_reaction', {
+    p_comment_id: commentId,
+    p_emoji: emoji,
+  });
+
+  if (error) throw error;
+
+  return Boolean(data);
+};
+
 export const createPlanGroup = async ({
   user_id,
   plan_id,
