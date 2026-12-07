@@ -233,7 +233,7 @@ export function useTogglePrayerRequestReaction() {
 
       queryClient.setQueryData<PrayerRequestDetail | null>(
         prayerRequestKey(userId, requestId),
-        (current) =>  
+        (current) =>
           current
             ? { ...current, reactions: toggleReactionInList(current.reactions, emoji) }
             : current,
