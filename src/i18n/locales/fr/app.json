@@ -214,5 +214,8 @@
   "notificationUnavailable": "Notification indisponible",
   "invitationNotificationMissingDetails": "Cette invitation ne contient pas assez de détails pour être ouverte pour le moment.",
   "groupNotificationMissingDetails": "Cette mise à jour du parcours de groupe ne contient pas assez de détails pour être ouverte pour le moment.",
-  "prayerNotificationMissingDetails": "Cet encouragement à la prière ne contient pas assez de détails pour être ouvert pour le moment."
+  "prayerNotificationMissingDetails": "Cet encouragement à la prière ne contient pas assez de détails pour être ouvert pour le moment.",
+  "addReaction": "Ajouter une réaction",
+  "reactWith": "Réagir avec {{emoji}}",
+  "removeReaction": "Retirer la réaction {{emoji}}"
 }

@@ -214,5 +214,8 @@
   "notificationUnavailable": "Arifa haipatikani",
   "invitationNotificationMissingDetails": "Mwaliko huu hauna taarifa za kutosha na hauwezi kufunguliwa kwa sasa.",
   "groupNotificationMissingDetails": "Taarifa hii ya mpango wa kikundi haina maelezo ya kutosha na haiwezi kufunguliwa kwa sasa.",
-  "prayerNotificationMissingDetails": "Ujumbe huu wa kutia moyo kwa maombi hauna maelezo ya kutosha na hauwezi kufunguliwa kwa sasa."
+  "prayerNotificationMissingDetails": "Ujumbe huu wa kutia moyo kwa maombi hauna maelezo ya kutosha na hauwezi kufunguliwa kwa sasa.",
+  "addReaction": "Ongeza hisia",
+  "reactWith": "Toa hisia kwa {{emoji}}",
+  "removeReaction": "Ondoa hisia ya {{emoji}}"
 }

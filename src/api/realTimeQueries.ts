@@ -15,6 +15,18 @@ export const commentsRealTimeChannel = async (group_id: string, onNew: () => voi
         onNew();
       },
     )
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'comment_reactions',
+        filter: `group_id=eq.${group_id}`,
+      },
+      () => {
+        onNew();
+      },
+    )
     .subscribe();
 };
 

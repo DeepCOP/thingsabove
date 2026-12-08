@@ -215,6 +215,52 @@ export type Database = {
         };
         Relationships: [];
       };
+      comment_reactions: {
+        Row: {
+          comment_id: string;
+          created_at: string;
+          emoji: string;
+          group_id: string;
+          user_id: string;
+        };
+        Insert: {
+          comment_id: string;
+          created_at?: string;
+          emoji: string;
+          group_id: string;
+          user_id: string;
+        };
+        Update: {
+          comment_id?: string;
+          created_at?: string;
+          emoji?: string;
+          group_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'comment_reactions_comment_id_fkey';
+            columns: ['comment_id'];
+            isOneToOne: false;
+            referencedRelation: 'comments';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'comment_reactions_group_id_fkey';
+            columns: ['group_id'];
+            isOneToOne: false;
+            referencedRelation: 'plan_groups';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'comment_reactions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       comments: {
         Row: {
           content: string;
@@ -1214,6 +1260,42 @@ export type Database = {
           },
         ];
       };
+      prayer_request_reactions: {
+        Row: {
+          created_at: string;
+          emoji: string;
+          request_id: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          emoji: string;
+          request_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          emoji?: string;
+          request_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'prayer_request_reactions_request_id_fkey';
+            columns: ['request_id'];
+            isOneToOne: false;
+            referencedRelation: 'prayer_requests';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'prayer_request_reactions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       prayer_requests: {
         Row: {
           allow_comments: boolean;
@@ -2185,6 +2267,7 @@ export type Database = {
           group_id: string;
           id: string;
           last_name: string;
+          reactions: Json;
           user_id: string;
         }[];
       };
@@ -2263,6 +2346,7 @@ export type Database = {
           is_answered: boolean;
           is_urgent: boolean;
           prayer_count: number;
+          reactions: Json;
           scope: string;
           testimony: string;
           updated_at: string;
@@ -2296,6 +2380,7 @@ export type Database = {
           is_answered: boolean;
           is_urgent: boolean;
           prayer_count: number;
+          reactions: Json;
           scope: string;
           testimony: string;
           updated_at: string;
@@ -2626,6 +2711,10 @@ export type Database = {
         Returns: boolean;
       };
       tags_to_text: { Args: { tags: string[] }; Returns: string };
+      toggle_comment_reaction: {
+        Args: { p_comment_id: string; p_emoji: string };
+        Returns: boolean;
+      };
       toggle_day_completion: {
         Args: {
           p_completed: boolean;
@@ -2649,6 +2738,10 @@ export type Database = {
           p_user_id: string;
         };
         Returns: undefined;
+      };
+      toggle_prayer_request_reaction: {
+        Args: { p_emoji: string; p_request_id: string };
+        Returns: boolean;
       };
       toggle_prayer_request_support: {
         Args: { p_request_id: string };

@@ -214,5 +214,8 @@
   "notificationUnavailable": "Hindi available ang abiso",
   "invitationNotificationMissingDetails": "Kulang ang detalye ng paanyayang ito kaya hindi ito mabuksan sa ngayon.",
   "groupNotificationMissingDetails": "Kulang ang detalye ng update sa plano ng grupo kaya hindi ito mabuksan sa ngayon.",
-  "prayerNotificationMissingDetails": "Kulang ang detalye ng pampalakas-loob na ito sa panalangin kaya hindi ito mabuksan sa ngayon."
+  "prayerNotificationMissingDetails": "Kulang ang detalye ng pampalakas-loob na ito sa panalangin kaya hindi ito mabuksan sa ngayon.",
+  "addReaction": "Magdagdag ng reaksyon",
+  "reactWith": "Mag-react gamit ang {{emoji}}",
+  "removeReaction": "Alisin ang reaksyong {{emoji}}"
 }

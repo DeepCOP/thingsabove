@@ -214,5 +214,8 @@
   "notificationUnavailable": "알림을 열 수 없음",
   "invitationNotificationMissingDetails": "이 초대에는 필요한 정보가 없어 지금은 열 수 없습니다.",
   "groupNotificationMissingDetails": "이 그룹 플랜 업데이트에는 필요한 정보가 없어 지금은 열 수 없습니다.",
-  "prayerNotificationMissingDetails": "이 기도 격려에는 필요한 정보가 없어 지금은 열 수 없습니다."
+  "prayerNotificationMissingDetails": "이 기도 격려에는 필요한 정보가 없어 지금은 열 수 없습니다.",
+  "addReaction": "반응 추가",
+  "reactWith": "{{emoji}}(으)로 반응하기",
+  "removeReaction": "{{emoji}} 반응 취소"
 }

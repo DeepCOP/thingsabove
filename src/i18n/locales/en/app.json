@@ -214,5 +214,8 @@
   "notificationUnavailable": "Notification unavailable",
   "invitationNotificationMissingDetails": "This invitation is missing details and cannot be opened right now.",
   "groupNotificationMissingDetails": "This group plan update is missing details and cannot be opened right now.",
-  "prayerNotificationMissingDetails": "This prayer encouragement is missing details and cannot be opened right now."
+  "prayerNotificationMissingDetails": "This prayer encouragement is missing details and cannot be opened right now.",
+  "addReaction": "Add reaction",
+  "reactWith": "React with {{emoji}}",
+  "removeReaction": "Remove {{emoji}} reaction"
 }

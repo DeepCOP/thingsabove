@@ -214,5 +214,8 @@
   "notificationUnavailable": "Notificación no disponible",
   "invitationNotificationMissingDetails": "Faltan datos de esta invitación y no se puede abrir en este momento.",
   "groupNotificationMissingDetails": "Faltan datos de esta actualización del plan grupal y no se puede abrir en este momento.",
-  "prayerNotificationMissingDetails": "Faltan datos de este mensaje de ánimo y no se puede abrir en este momento."
+  "prayerNotificationMissingDetails": "Faltan datos de este mensaje de ánimo y no se puede abrir en este momento.",
+  "addReaction": "Añadir reacción",
+  "reactWith": "Reaccionar con {{emoji}}",
+  "removeReaction": "Quitar la reacción {{emoji}}"
 }

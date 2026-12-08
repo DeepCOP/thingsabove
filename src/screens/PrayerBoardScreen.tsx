@@ -3,7 +3,11 @@ import PrayerEmptyState from '@/src/components/prayer/PrayerEmptyState';
 import PrayerFilterChips from '@/src/components/prayer/PrayerFilterChips';
 import PrayerRequestCard from '@/src/components/prayer/PrayerRequestCard';
 import PrayerScopeSwitch from '@/src/components/prayer/PrayerScopeSwitch';
-import { usePrayerBoard, useTogglePrayerRequestSupport } from '@/src/hooks/usePrayer';
+import {
+  usePrayerBoard,
+  useTogglePrayerRequestReaction,
+  useTogglePrayerRequestSupport,
+} from '@/src/hooks/usePrayer';
 import { useProfile } from '@/src/hooks/useProfile';
 import { useAuth } from '@/src/state/AuthContext';
 import { PrayerFilter, PrayerScope } from '@/src/types/types';
@@ -59,6 +63,7 @@ export default function PrayerBoardScreen({
 
   const profileQuery = useProfile(session?.user?.id);
   const togglePrayerMutation = useTogglePrayerRequestSupport();
+  const toggleReactionMutation = useTogglePrayerRequestReaction();
 
   const hasChurch = Boolean(profileQuery.data?.church?.id);
   const [scope, setScope] = useState<PrayerScope>('public');
@@ -183,6 +188,9 @@ export default function PrayerBoardScreen({
                       })
                     }
                     onTogglePraying={() => togglePrayerMutation.mutate(item.id)}
+                    onToggleReaction={(emoji) =>
+                      toggleReactionMutation.mutate({ requestId: item.id, emoji })
+                    }
                     onEncourage={() =>
                       router.push({
                         pathname: '/app/prayer/[requestId]',

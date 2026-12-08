@@ -158,8 +158,18 @@ export type CommentsInsert = Database['public']['Tables']['comments']['Insert'];
 
 export type CommentsUpdate = Database['public']['Tables']['comments']['Update'];
 
-export type PlanDayComment =
-  Database['public']['Functions']['get_plan_day_comments']['Returns'][number];
+export type ReactionSummary = {
+  emoji: string;
+  count: number;
+  reacted: boolean;
+};
+
+export type PlanDayComment = Omit<
+  Database['public']['Functions']['get_plan_day_comments']['Returns'][number],
+  'reactions'
+> & {
+  reactions: ReactionSummary[];
+};
 
 export type PlanProgress = Database['public']['Tables']['plan_progress']['Row'];
 export type PlanProgressInsert = Database['public']['Tables']['plan_progress']['Insert'];
@@ -274,11 +284,19 @@ export type PrayerFilter = 'all' | 'urgent' | 'answered' | 'mine';
 
 export type PrayerCategory = 'Health' | 'Family' | 'Work' | 'Spiritual' | 'Other';
 
-export type PrayerRequestFeedItem =
-  Database['public']['Functions']['get_prayer_requests']['Returns'][number];
+export type PrayerRequestFeedItem = Omit<
+  Database['public']['Functions']['get_prayer_requests']['Returns'][number],
+  'reactions'
+> & {
+  reactions: ReactionSummary[];
+};
 
-export type PrayerRequestDetail =
-  Database['public']['Functions']['get_prayer_request_detail']['Returns'][number];
+export type PrayerRequestDetail = Omit<
+  Database['public']['Functions']['get_prayer_request_detail']['Returns'][number],
+  'reactions'
+> & {
+  reactions: ReactionSummary[];
+};
 
 export type PrayerRequestCursor = {
   beforeCreatedAt: string;

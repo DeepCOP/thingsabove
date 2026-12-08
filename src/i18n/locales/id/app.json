@@ -214,5 +214,8 @@
   "notificationUnavailable": "Notifikasi tidak tersedia",
   "invitationNotificationMissingDetails": "Detail undangan ini tidak lengkap dan saat ini tidak dapat dibuka.",
   "groupNotificationMissingDetails": "Detail pembaruan rencana grup ini tidak lengkap dan saat ini tidak dapat dibuka.",
-  "prayerNotificationMissingDetails": "Detail dukungan doa ini tidak lengkap dan saat ini tidak dapat dibuka."
+  "prayerNotificationMissingDetails": "Detail dukungan doa ini tidak lengkap dan saat ini tidak dapat dibuka.",
+  "addReaction": "Tambahkan reaksi",
+  "reactWith": "Beri reaksi {{emoji}}",
+  "removeReaction": "Hapus reaksi {{emoji}}"
 }

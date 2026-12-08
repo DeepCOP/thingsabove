@@ -1,4 +1,5 @@
 import { useComments } from '@/src/hooks/useComments';
+import { COMMENT_REACTION_EMOJIS } from '@/src/lib/reactions';
 import { formatRelativeTime } from '@/src/lib/relativeTime';
 import { useAuth } from '@/src/state/AuthContext';
 import { PlanDayComment } from '@/src/types/types';
@@ -17,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRealtimeComments } from '../hooks/useRealtimeComments';
 import LoadingSpinner from './LoadingSpinner';
 import ProfileIdentityRow from './ProfileIdentityRow';
+import ReactionBar from './ReactionBar';
 
 type Props = {
   progressId: string;
@@ -154,7 +156,7 @@ const DayCommentsBottomSheet = forwardRef<BottomSheet, Props>(
     const { session } = useAuth();
     const currentUserId = session?.user?.id;
 
-    const { commentsQuery, addComment, updateComment, deleteComment } = useComments(
+    const { commentsQuery, addComment, updateComment, deleteComment, toggleReaction } = useComments(
       planId,
       dayId,
       progressId,
@@ -327,6 +329,7 @@ const DayCommentsBottomSheet = forwardRef<BottomSheet, Props>(
               const isOwner = item.user_id === currentUserId;
               const isEditing = editingCommentId === item.id;
               const isDeleting = deletingCommentId === item.id;
+              const canReact = !!item.group_id;
 
               return (
                 <View className="mb-4 px-4">
@@ -348,9 +351,23 @@ const DayCommentsBottomSheet = forwardRef<BottomSheet, Props>(
                   <View className="rounded-xl bg-neutral-600 px-3 py-2" style={{ marginLeft: 52 }}>
                     <Text className="mt-1 text-sm text-white dark:text-white">{item.content}</Text>
 
-                    <View className="mt-2 flex-row items-center justify-end">
+                    <View
+                      className={`mt-2 flex-row items-start ${
+                        canReact ? 'justify-between' : 'justify-end'
+                      }`}>
+                      {canReact && (
+                        <ReactionBar
+                          className="flex-1 pr-3"
+                          tone="onDark"
+                          reactions={item.reactions}
+                          emojis={COMMENT_REACTION_EMOJIS}
+                          disabled={isDeleting}
+                          onToggle={(emoji) => toggleReaction.mutate({ commentId: item.id, emoji })}
+                        />
+                      )}
+
                       {isOwner && (
-                        <View className="flex-row items-center gap-3">
+                        <View className="mt-1 flex-row items-center gap-3">
                           {isEditing && (
                             <Text className="text-xs text-blue-200 dark:text-blue-200">
                               {t('editing')}

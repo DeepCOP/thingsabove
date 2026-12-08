@@ -214,5 +214,8 @@
   "notificationUnavailable": "सूचना उपलब्ध नहीं है",
   "invitationNotificationMissingDetails": "इस निमंत्रण का विवरण अधूरा है, इसलिए इसे अभी खोला नहीं जा सकता।",
   "groupNotificationMissingDetails": "इस समूह योजना अपडेट का विवरण अधूरा है, इसलिए इसे अभी खोला नहीं जा सकता।",
-  "prayerNotificationMissingDetails": "इस प्रार्थना प्रोत्साहन का विवरण अधूरा है, इसलिए इसे अभी खोला नहीं जा सकता।"
+  "prayerNotificationMissingDetails": "इस प्रार्थना प्रोत्साहन का विवरण अधूरा है, इसलिए इसे अभी खोला नहीं जा सकता।",
+  "addReaction": "प्रतिक्रिया जोड़ें",
+  "reactWith": "{{emoji}} से प्रतिक्रिया दें",
+  "removeReaction": "{{emoji}} प्रतिक्रिया हटाएँ"
 }

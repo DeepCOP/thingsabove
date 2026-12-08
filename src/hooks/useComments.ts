@@ -1,4 +1,10 @@
-import { addPlanDayComment, deletePlanDayComment, updatePlanDayComment } from '@/src/api/mutations';
+import {
+  addPlanDayComment,
+  deletePlanDayComment,
+  toggleCommentReaction,
+  updatePlanDayComment,
+} from '@/src/api/mutations';
+import { toggleReactionInList } from '@/src/lib/reactions';
 import { PlanDayComment } from '@/src/types/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchPlanDayComments } from '../api/groupQueries';
@@ -20,8 +26,7 @@ export function useComments(planId: string, dayId: string, progressId: string, g
     queryKey,
     enabled: !!planId && !!dayId && !!progressId,
     staleTime: 0,
-    queryFn: async () =>
-      (await fetchPlanDayComments({ planId, dayId, progressId, group_id })) as PlanDayComment[],
+    queryFn: async () => await fetchPlanDayComments({ planId, dayId, progressId, group_id }),
   });
 
   const addComment = useMutation({
@@ -48,10 +53,37 @@ export function useComments(planId: string, dayId: string, progressId: string, g
     },
   });
 
+  const toggleReaction = useMutation({
+    mutationFn: async ({ commentId, emoji }: { commentId: string; emoji: string }) =>
+      await toggleCommentReaction({ commentId, emoji }),
+    onMutate: async ({ commentId, emoji }) => {
+      await queryClient.cancelQueries({ queryKey });
+
+      const previousComments = queryClient.getQueryData<PlanDayComment[]>(queryKey);
+
+      queryClient.setQueryData<PlanDayComment[]>(queryKey, (current) =>
+        current?.map((comment) =>
+          comment.id === commentId
+            ? { ...comment, reactions: toggleReactionInList(comment.reactions, emoji) }
+            : comment,
+        ),
+      );
+
+      return { previousComments };
+    },
+    onError: (_error, _variables, context) => {
+      queryClient.setQueryData(queryKey, context?.previousComments);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey });
+    },
+  });
+
   return {
     commentsQuery: fetchComments,
     addComment,
     updateComment,
     deleteComment,
+    toggleReaction,
   };
 }

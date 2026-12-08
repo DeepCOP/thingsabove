@@ -1,5 +1,6 @@
+import { normalizeReactions } from '../lib/reactions';
 import { supabase } from '../lib/supabaseClient';
-import type { PlanGroupMember } from '../types/types';
+import type { PlanDayComment, PlanGroupMember } from '../types/types';
 
 export const fetchPlanGroupByGroupId = async ({ groupId }: { groupId: string }) => {
   const { data, error } = await supabase
@@ -169,5 +170,7 @@ export const fetchPlanDayComments = async ({
   });
 
   if (error) throw error;
-  return data;
+  return (data ?? []).map(
+    (row): PlanDayComment => ({ ...row, reactions: normalizeReactions(row.reactions) }),
+  );
 };
