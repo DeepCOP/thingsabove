@@ -85,6 +85,7 @@
     "zustand": "^5.0.8"
   },
   "devDependencies": {
+    "@babel/plugin-transform-react-jsx": "^7.28.6",
     "@types/aes-js": "^3.1.4",
     "@types/react": "~19.1.0",
     "@types/react-native-modals": "^0.22.4",

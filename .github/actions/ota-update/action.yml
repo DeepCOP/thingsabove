@@ -54,5 +54,10 @@ runs:
         PROFILE: ${{ inputs.profile }}
       run: |
         message="$(git log -1 --pretty=%s) ($(git rev-parse --short HEAD))"
-        eas update --channel "$PROFILE" --environment "$PROFILE" --message "$message" --non-interactive
-        echo "Published \`$PROFILE\` update: $message" >> "$GITHUB_STEP_SUMMARY"
+        for platform in android ios; do
+          echo "::group::Publish $platform"
+          eas update --channel "$PROFILE" --platform "$platform" --environment "$PROFILE" \
+            --message "$message" --non-interactive
+          echo "::endgroup::"
+          echo "Published \`$PROFILE\` $platform update to channel \`$PROFILE\`: $message" >> "$GITHUB_STEP_SUMMARY"
+        done
