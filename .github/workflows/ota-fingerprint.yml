@@ -1,0 +1,28 @@
+name: OTA Fingerprint Check
+
+# Tells a PR up front whether merging it can ship over the air. Merges to main publish
+# to preview, so this compares against preview builds. A failure means the change
+# needs a new native build (push a beta tag) before it reaches testers.
+on:
+  pull_request:
+
+concurrency:
+  group: ota-fingerprint-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ota_fingerprint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - uses: ./.github/actions/fingerprint
+        with:
+          expo-token: ${{ secrets.EXPO_TOKEN }}
+          profile: preview
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}

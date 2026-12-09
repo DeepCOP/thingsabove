@@ -1,0 +1,52 @@
+name: Fingerprint check
+description: >-
+  Checks that this commit's fingerprint matches a finished EAS build of the given
+  profile on both platforms, and fails with "Fingerprint mismatch. This change is not
+  eligible for OTA." if not. Leaves Node, dependencies and EAS set up for later steps.
+
+inputs:
+  expo-token:
+    description: Expo token for EAS authentication
+    required: true
+  profile:
+    description: EAS build profile to compare against (preview or production)
+    required: true
+  google-services-json:
+    description: Contents of google-services.json (must match the EAS GOOGLE_SERVICES_JSON secret)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node
+      uses: actions/setup-node@v7
+      with:
+        node-version: '24'
+
+    - name: Setup PNPM
+      uses: pnpm/action-setup@v6
+      with:
+        version: 10
+
+    # Fingerprints include autolinked native modules, so node_modules must match the build.
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    - name: Setup EAS
+      uses: expo/expo-github-action@v9
+      with:
+        eas-version: latest
+        token: ${{ inputs.expo-token }}
+        packager: pnpm
+
+    - name: Write google-services.json
+      uses: ./.github/actions/google-services
+      with:
+        google-services-json: ${{ inputs.google-services-json }}
+
+    - name: Check fingerprints
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/check-fingerprints.sh" "$PROFILE"
+      env:
+        PROFILE: ${{ inputs.profile }}

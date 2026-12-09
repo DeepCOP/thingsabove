@@ -1,4 +1,4 @@
-name: OTA Update (Production)
+name: OTA Release (Production)
 
 # Run by hand once the changes have been reviewed and QA'd on preview. Ships the
 # given commit to production over the air. The bundle is rebuilt with the
@@ -11,11 +11,11 @@ on:
         required: true
 
 concurrency:
-  group: ota-production
+  group: ota-release
   cancel-in-progress: false
 
 jobs:
-  ota_production:
+  ota_release:
     runs-on: ubuntu-latest
     # Add required reviewers to this environment in the repo settings to gate releases.
     environment: production
