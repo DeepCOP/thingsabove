@@ -163,6 +163,10 @@ export default function AppLayout() {
             name="plan_progress/[progressId]/missedDays/index"
             options={{ title: t('missedDays') }}
           />
+          <Stack.Screen
+            name="plan_progress/[progressId]/report"
+            options={{ title: t('groupInsights') }}
+          />
           <Stack.Screen name="profile/[userId]" options={{ title: t('profile') }} />
           <Stack.Screen name="add_friend/index" options={{ title: t('addFriend') }} />
           <Stack.Screen name="accept_friend/index" options={{ title: t('friendRequests') }} />

@@ -25,7 +25,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import LoadingSpinner from '@/src/components/LoadingSpinner';
-import { usePlanGroupMembers } from '@/src/hooks/usePlanGroup';
+import { usePlanGroup, usePlanGroupMembers } from '@/src/hooks/usePlanGroup';
 import PlanProgressScreen from '@/src/screens/PlanProgressScreen';
 import { DayItemsProgress, DayItemType } from '@/src/types/types';
 import {
@@ -59,7 +59,9 @@ export default function PlanProgress() {
     session?.user?.id as string,
   );
   const planGroupMembersQuery = usePlanGroupMembers(planProgressQuery.data?.group_id as string);
+  const planGroupQuery = usePlanGroup(planProgressQuery.data?.group_id ?? '');
   const planProgress = planProgressQuery.data;
+  const isGroupOwner = !!session?.user?.id && planGroupQuery.data?.created_by === session.user.id;
   const days = daysQuery.data;
   const groupMemberIds = useMemo(
     () => planGroupMembersQuery.data?.map((member) => member.user_id).filter(Boolean) ?? [],
@@ -430,6 +432,27 @@ export default function PlanProgress() {
                 {t('inviteOthers')}
               </Text>
             </TouchableOpacity>
+
+            {isGroupOwner && (
+              <TouchableOpacity
+                onPress={() => {
+                  setMenuVisible(false);
+                  router.push({
+                    pathname: '/app/plan_progress/[progressId]/report',
+                    params: { progressId: progressIdParam as string },
+                  });
+                }}
+                className="flex-row items-center px-4 py-3">
+                <Ionicons
+                  name="stats-chart-outline"
+                  size={22}
+                  color={colorScheme === 'dark' ? '#fff' : '#000'}
+                />
+                <Text className="ml-3 text-base font-semibold text-black dark:text-white">
+                  {t('groupInsights')}
+                </Text>
+              </TouchableOpacity>
+            )}
 
             <TouchableOpacity
               disabled={stopPlanProgressMutation.isPending}
