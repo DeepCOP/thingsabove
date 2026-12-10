@@ -18,31 +18,69 @@ import { useAuth } from '@/src/state/AuthContext';
 
 export default function GroupReport() {
   const { t } = useTranslation('plans');
-  const colorScheme = useColorScheme();
   const { progressId } = useLocalSearchParams<{ progressId: string }>();
   const { session, loading: sessionLoading } = useAuth();
   const userId = session?.user?.id;
-  const [refreshing, setRefreshing] = useState(false);
-  const [previewVisible, setPreviewVisible] = useState(false);
 
   const { planProgressQuery } = usePlanProgress(progressId, userId);
   const planProgress = planProgressQuery.data;
-  const groupId = planProgress?.group_id ?? '';
-  const planGroupQuery = usePlanGroup(groupId);
+  const planGroupQuery = usePlanGroup(planProgress?.group_id ?? '');
+  const group = planGroupQuery.data;
+  const isOwner = !!group && !!userId && group.created_by === userId;
+
+  if (sessionLoading || planProgressQuery.isLoading || planGroupQuery.isLoading) {
+    return <LoadingSpinner style={{ marginTop: 30 }} />;
+  }
+
+  if (!userId || !planProgress?.group_id || !group) {
+    return <Message text={t('planNotFound')} />;
+  }
+
+  if (!isOwner) {
+    return <Message text={t('reportOwnerOnly')} />;
+  }
+
+  return (
+    <OwnerGroupReport
+      groupId={planProgress.group_id}
+      planId={planProgress.plan_id ?? ''}
+      userId={userId}
+      startDate={group.start_date ?? planProgress.start_date ?? null}
+      refetchGroup={planGroupQuery.refetch}
+    />
+  );
+}
+
+/** Only mounted for the group owner, so the member queries never run for anyone else. */
+function OwnerGroupReport({
+  groupId,
+  planId,
+  userId,
+  startDate,
+  refetchGroup,
+}: {
+  groupId: string;
+  planId: string;
+  userId: string;
+  startDate: string | null;
+  refetchGroup: () => Promise<unknown>;
+}) {
+  const { t } = useTranslation('plans');
+  const colorScheme = useColorScheme();
+  const [refreshing, setRefreshing] = useState(false);
+  const [previewVisible, setPreviewVisible] = useState(false);
+
   const membersQuery = usePlanGroupMembers(groupId);
   const memberIds = useMemo(
     () => membersQuery.data?.map((member) => member.user_id).filter(Boolean) ?? [],
     [membersQuery.data],
   );
   const progressesQuery = useGroupPlanProgressList(memberIds, groupId);
-  const planQuery = useFetchDevotionalPlanById(planProgress?.plan_id as string);
-  const daysQuery = useDevotionalDays(planProgress?.plan_id as string, userId);
+  const planQuery = useFetchDevotionalPlanById(planId);
+  const daysQuery = useDevotionalDays(planId, userId);
 
-  const group = planGroupQuery.data;
   const plan = planQuery.data;
   const totalDays = plan?.total_days ?? daysQuery.data?.length ?? 0;
-  const isOwner = !!group && !!userId && group.created_by === userId;
-  const startDate = group?.start_date ?? planProgress?.start_date ?? null;
 
   const report = useMemo(() => {
     if (!startDate || !membersQuery.data) return null;
@@ -58,35 +96,23 @@ export default function GroupReport() {
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
-      await Promise.allSettled([
-        planGroupQuery.refetch(),
-        membersQuery.refetch(),
-        progressesQuery.refetch(),
-      ]);
+      await Promise.allSettled([refetchGroup(), membersQuery.refetch(), progressesQuery.refetch()]);
     } finally {
       setRefreshing(false);
     }
   };
 
-  const isLoading =
-    sessionLoading ||
-    planProgressQuery.isLoading ||
-    planGroupQuery.isLoading ||
+  if (
     membersQuery.isLoading ||
     progressesQuery.isLoading ||
     planQuery.isLoading ||
-    daysQuery.isLoading;
-
-  if (isLoading) {
+    daysQuery.isLoading
+  ) {
     return <LoadingSpinner style={{ marginTop: 30 }} />;
   }
 
-  if (!planProgress?.group_id || !group || !report) {
+  if (!report) {
     return <Message text={t('planNotFound')} />;
-  }
-
-  if (!isOwner) {
-    return <Message text={t('reportOwnerOnly')} />;
   }
 
   return (
