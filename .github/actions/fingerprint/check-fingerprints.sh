@@ -33,8 +33,24 @@ json_field() {
 details=""
 for platform in android ios; do
   hash=$(eas fingerprint:generate --platform "$platform" --build-profile "$profile" --json --non-interactive | json_field hash)
-  build=$(eas build:list --platform "$platform" --build-profile "$profile" --fingerprint-hash "$hash" \
-    --status finished --limit 1 --json --non-interactive | json_field 0.id)
+
+  # Validate fingerprint
+  if [ -z "$hash" ] || [ "$hash" = "null" ]; then
+    echo "::error::Invalid fingerprint for $platform."
+    exit 1
+  fi
+
+  # Look up matching build
+  if ! build=$(eas build:list \
+    --platform "$platform" \
+    --build-profile "$profile" \
+    --fingerprint-hash "$hash" \
+    --status finished --limit 1 \
+    --json --non-interactive | json_field 0.id); then
+
+    echo "::error::EAS build lookup failed for $platform."
+    exit 1
+  fi
 
   if [ -n "$build" ]; then
     echo "| $platform | \`${hash:0:12}\` | [found](https://expo.dev/accounts/things-above/projects/thingsabove/builds/$build) |" >> "$summary"
@@ -45,8 +61,9 @@ for platform in android ios; do
   echo "| $platform | \`${hash:0:12}\` | :x: none |" >> "$summary"
   echo "No finished '$profile' $platform build has fingerprint $hash."
 
+  # Only for the "what changed" details, so a failed lookup must not hide the mismatch.
   latest=$(eas build:list --platform "$platform" --build-profile "$profile" --status finished \
-    --limit 1 --json --non-interactive | json_field 0.id)
+    --limit 1 --json --non-interactive | json_field 0.id) || latest=""
   if [ -n "$latest" ]; then
     diff=$(eas fingerprint:compare --build-id "$latest" --environment "$profile" --non-interactive 2>/dev/null |
       grep -vE '^(Environment variables|🔧|- Computing|✔ Computed)' || true)
