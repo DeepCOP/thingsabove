@@ -150,8 +150,8 @@ build. App version bumps don't (see `fingerprint.config.js`).
    PR's fingerprint with the latest `preview` builds. If it fails with "Fingerprint
    mismatch. This change is not eligible for OTA.", the change touches native code and
    needs a new build (see below) before it can reach testers.
-2. **QA (automatic).** Every merge to `main` runs
-   [OTA Update (Preview)](.github/workflows/ota-preview.yml). It checks that the commit's
+2. **QA (automatic).** Every merge to `main` runs the `preview` job of
+   [OTA Release](.github/workflows/ota-release.yml). It checks that the commit's
    fingerprint matches a finished `preview` build for both platforms, then publishes the
    update to the `preview` channel (TestFlight / Play testing). The update message ends
    with the commit SHA.
@@ -159,8 +159,8 @@ build. App version bumps don't (see `fingerprint.config.js`).
      shows what changed since the last build. Push a beta tag to make a new `preview`
      build; later merges then ship over the air again.
 3. **Production (manual).** Once the changes are reviewed and QA'd on preview, run
-   [OTA Release (Production)](.github/workflows/ota-release.yml) from the Actions tab
-   with the QA'd commit SHA. It does the same fingerprint check against `production`
+   [OTA Release](.github/workflows/ota-release.yml) from the Actions tab (Run workflow)
+   with the QA'd commit SHA. This runs its `production` job, which does the same fingerprint check against `production`
    builds, then publishes to the `production` channel. The bundle is rebuilt with the
    production EAS environment, since preview uses a different Supabase project. Only
    commits on `main` are accepted.

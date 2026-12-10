@@ -1,24 +1,50 @@
-name: OTA Release (Production)
+name: OTA Release
+run-name: OTA ${{ github.event_name == 'push' && 'preview' || 'production' }} release of ${{ inputs.ref || github.sha }}
 
-# Run by hand once the changes have been reviewed and QA'd on preview. Ships the
-# given commit to production over the air. The bundle is rebuilt with the
-# production EAS environment, because preview uses a different Supabase project.
+# Preview: every merge to main ships to the preview channel automatically, for QA.
+# Production: run by hand once the changes have been reviewed and QA'd on preview.
+# Ships the given commit to production. The bundle is rebuilt with the production
+# EAS environment, because preview uses a different Supabase project.
+# Each run executes one job; the other shows as skipped.
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       ref:
         description: Commit SHA on main that passed QA on preview (shown in the preview update message)
         required: true
 
-concurrency:
-  group: ota-release
-  cancel-in-progress: false
+permissions:
+  contents: read
 
 jobs:
-  ota_release:
+  preview:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ota-preview
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - uses: ./.github/actions/ota-update
+        with:
+          expo-token: ${{ secrets.EXPO_TOKEN }}
+          profile: preview
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+
+  production:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     # Add required reviewers to this environment in the repo settings to gate releases.
     environment: production
+    concurrency:
+      group: ota-production
+      cancel-in-progress: false
 
     steps:
       - name: Checkout repo
