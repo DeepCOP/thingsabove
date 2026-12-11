@@ -145,30 +145,36 @@ build. App version bumps don't (see `fingerprint.config.js`).
 
 ### Release process
 
-1. **QA (automatic).** Every merge to `main` runs
-   [OTA Update (Preview)](.github/workflows/ota-preview.yml). It checks that the commit's
+1. **PR check (automatic).** Every PR runs
+   [OTA Fingerprint Check](.github/workflows/ota-fingerprint.yml), which compares the
+   PR's fingerprint with the latest `preview` builds. If it fails with "Fingerprint
+   mismatch. This change is not eligible for OTA.", the change touches native code and
+   needs a new build (see below) before it can reach testers.
+2. **QA (automatic).** Every merge to `main` runs the `preview` job of
+   [OTA Release](.github/workflows/ota-release.yml). It checks that the commit's
    fingerprint matches a finished `preview` build for both platforms, then publishes the
    update to the `preview` channel (TestFlight / Play testing). The update message ends
    with the commit SHA.
    - If the fingerprint doesn't match, the run fails without publishing. The job summary
      shows what changed since the last build. Push a beta tag to make a new `preview`
      build; later merges then ship over the air again.
-2. **Production (manual).** Once the changes are reviewed and QA'd on preview, run
-   [OTA Update (Production)](.github/workflows/ota-production.yml) from the Actions tab
-   with the QA'd commit SHA. It does the same fingerprint check against `production`
+3. **Production (manual).** Once the changes are reviewed and QA'd on preview, run
+   [OTA Release](.github/workflows/ota-release.yml) from the Actions tab (Run workflow)
+   with the QA'd commit SHA. This runs its `production` job, which does the same fingerprint check against `production`
    builds, then publishes to the `production` channel. The bundle is rebuilt with the
    production EAS environment, since preview uses a different Supabase project. Only
    commits on `main` are accepted.
 
-To publish by hand instead:
+To publish by hand instead (use `production` in place of `preview` for production):
 
 ```
-eas update --channel preview --environment preview --message "Describe the change"
-eas update --channel production --environment production --message "Describe the change"
+eas update --channel preview --environment preview --platform android --message "Describe the change"
+eas update --channel preview --environment preview --platform ios --message "Describe the change"
 ```
 
 `--environment` makes the bundle use the EAS environment variables, the same values the
-store build used. Without it, the local `.env` is used.
+store build used. Without it, the local `.env` is used. Publish each platform separately:
+`--platform all` (the default) also exports web, which fails.
 
 ### Rotating the Supabase publishable key
 

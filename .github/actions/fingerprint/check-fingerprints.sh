@@ -33,8 +33,24 @@ json_field() {
 details=""
 for platform in android ios; do
   hash=$(eas fingerprint:generate --platform "$platform" --build-profile "$profile" --json --non-interactive | json_field hash)
-  build=$(eas build:list --platform "$platform" --build-profile "$profile" --fingerprint-hash "$hash" \
-    --status finished --limit 1 --json --non-interactive | json_field 0.id)
+
+  # Validate fingerprint
+  if [ -z "$hash" ] || [ "$hash" = "null" ]; then
+    echo "::error::Invalid fingerprint for $platform."
+    exit 1
+  fi
+
+  # Look up matching build
+  if ! build=$(eas build:list \
+    --platform "$platform" \
+    --build-profile "$profile" \
+    --fingerprint-hash "$hash" \
+    --status finished --limit 1 \
+    --json --non-interactive | json_field 0.id); then
+
+    echo "::error::EAS build lookup failed for $platform."
+    exit 1
+  fi
 
   if [ -n "$build" ]; then
     echo "| $platform | \`${hash:0:12}\` | [found](https://expo.dev/accounts/things-above/projects/thingsabove/builds/$build) |" >> "$summary"
@@ -43,10 +59,11 @@ for platform in android ios; do
 
   mismatch=1
   echo "| $platform | \`${hash:0:12}\` | :x: none |" >> "$summary"
-  echo "::error title=Fingerprint mismatch ($platform)::No finished '$profile' $platform build has fingerprint $hash. Native code changed since the last build, so this commit needs a new store build before it can ship over the air."
+  echo "No finished '$profile' $platform build has fingerprint $hash."
 
+  # Only for the "what changed" details, so a failed lookup must not hide the mismatch.
   latest=$(eas build:list --platform "$platform" --build-profile "$profile" --status finished \
-    --limit 1 --json --non-interactive | json_field 0.id)
+    --limit 1 --json --non-interactive | json_field 0.id) || latest=""
   if [ -n "$latest" ]; then
     diff=$(eas fingerprint:compare --build-id "$latest" --environment "$profile" --non-interactive 2>/dev/null |
       grep -vE '^(Environment variables|🔧|- Computing|✔ Computed)' || true)
@@ -56,12 +73,14 @@ for platform in android ios; do
 done
 
 if [ "$mismatch" -eq 1 ]; then
+  if [ "$profile" = preview ]; then tag="a beta tag"; else tag="a release tag"; fi
   {
     echo
-    echo "**OTA update not published.** Native code changed since the last \`$profile\` build."
-    echo "Make a new \`$profile\` build first (push a release tag), then later merges can ship over the air again."
+    echo "**Not eligible for OTA.** Native code changed since the last \`$profile\` build."
+    echo "Make a new \`$profile\` build first (push $tag), then changes like this can ship over the air again."
     echo "$details"
   } >> "$summary"
+  echo "::error::Fingerprint mismatch. This change is not eligible for OTA."
   exit 1
 fi
 

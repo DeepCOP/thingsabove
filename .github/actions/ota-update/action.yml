@@ -15,44 +15,25 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Setup Node
-      uses: actions/setup-node@v7
+    # Also sets up Node, dependencies and EAS for the publish step.
+    - name: Check fingerprints
+      uses: ./.github/actions/fingerprint
       with:
-        node-version: '24'
-
-    - name: Setup PNPM
-      uses: pnpm/action-setup@v6
-      with:
-        version: 10
-
-    # Fingerprints include autolinked native modules, so node_modules must match the build.
-    - name: Install dependencies
-      shell: bash
-      run: pnpm install --frozen-lockfile
-
-    - name: Setup EAS
-      uses: expo/expo-github-action@v9
-      with:
-        eas-version: latest
-        token: ${{ inputs.expo-token }}
-        packager: pnpm
-
-    - name: Write google-services.json
-      uses: ./.github/actions/google-services
-      with:
+        expo-token: ${{ inputs.expo-token }}
+        profile: ${{ inputs.profile }}
         google-services-json: ${{ inputs.google-services-json }}
 
-    - name: Check fingerprints
-      shell: bash
-      run: bash "$GITHUB_ACTION_PATH/check-fingerprints.sh" "$PROFILE"
-      env:
-        PROFILE: ${{ inputs.profile }}
-
+    # Per platform: --platform all also exports web, whose static pre-render crashes in Node.
     - name: Publish update
       shell: bash
       env:
         PROFILE: ${{ inputs.profile }}
       run: |
         message="$(git log -1 --pretty=%s) ($(git rev-parse --short HEAD))"
-        eas update --channel "$PROFILE" --environment "$PROFILE" --message "$message" --non-interactive
-        echo "Published \`$PROFILE\` update: $message" >> "$GITHUB_STEP_SUMMARY"
+        for platform in android ios; do
+          echo "::group::Publish $platform"
+          eas update --channel "$PROFILE" --platform "$platform" --environment "$PROFILE" \
+            --message "$message" --non-interactive
+          echo "::endgroup::"
+          echo "Published \`$PROFILE\` $platform update to channel \`$PROFILE\`: $message" >> "$GITHUB_STEP_SUMMARY"
+        done
