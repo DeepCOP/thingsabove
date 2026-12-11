@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Checks that every platform's local fingerprint matches the latest finished EAS
-# build of the given profile. An OTA update can only run on a build with the same
+# Checks that every platform's local fingerprint matches a finished EAS build of
+# the given profile. An OTA update can only run on a build with the same
 # fingerprint, so a mismatch means native code changed and a new store build is
-# needed before this commit can ship over the air. Older builds are not considered:
-# an update that only reaches users who haven't updated their app is not eligible.
+# needed before this commit can ship over the air.
 #
 # Usage: check-fingerprints.sh <build-profile>   (preview | production)
 set -euo pipefail
@@ -27,11 +26,9 @@ json_field() {
 {
   echo "## OTA fingerprint check: \`$profile\`"
   echo
-  echo "| Platform | Fingerprint of this commit | Fingerprint of latest \`$profile\` build | Result |"
-  echo "| --- | --- | --- | --- |"
+  echo "| Platform | Fingerprint of this commit | Matching \`$profile\` build |"
+  echo "| --- | --- | --- |"
 } >> "$summary"
-
-builds_url="https://expo.dev/accounts/things-above/projects/thingsabove/builds"
 
 details=""
 for platform in android ios; do
@@ -43,52 +40,30 @@ for platform in android ios; do
     exit 1
   fi
 
-  # Look up the latest finished build
-  if ! latest_json=$(eas build:list \
+  # Look up matching build
+  if ! build=$(eas build:list \
     --platform "$platform" \
     --build-profile "$profile" \
+    --fingerprint-hash "$hash" \
     --status finished --limit 1 \
-    --json --non-interactive); then
+    --json --non-interactive | json_field 0.id); then
 
     echo "::error::EAS build lookup failed for $platform."
     exit 1
   fi
-  if ! latest=$(json_field 0.id <<<"$latest_json"); then
-    echo "::error::EAS build lookup failed for $platform."
-    exit 1
+
+  if [ -n "$build" ]; then
+    echo "| $platform | \`${hash:0:12}\` | [found](https://expo.dev/accounts/things-above/projects/thingsabove/builds/$build) |" >> "$summary"
+    continue
   fi
 
-  latest_hash=""
-  latest_info="no finished build found"
-  latest_cell="none"
-  if [ -n "$latest" ]; then
-    # With runtimeVersion.policy fingerprint, the runtime version is the fingerprint hash.
-    latest_hash=$(json_field 0.fingerprint.hash <<<"$latest_json")
-    [ -n "$latest_hash" ] || latest_hash=$(json_field 0.runtimeVersion <<<"$latest_json")
-    if [ -z "$latest_hash" ]; then
-      echo "::error::Could not read the fingerprint of the latest '$profile' $platform build ($builds_url/$latest)."
-      exit 1
-    fi
-    version=$(json_field 0.appVersion <<<"$latest_json")
-    number=$(json_field 0.appBuildVersion <<<"$latest_json")
-    commit=$(json_field 0.gitCommitHash <<<"$latest_json")
-    latest_info="$version build $number, commit ${commit:0:7}, $builds_url/$latest"
-    latest_cell="\`${latest_hash:0:12}\` ([$version ($number)]($builds_url/$latest))"
-  fi
+  mismatch=1
+  echo "| $platform | \`${hash:0:12}\` | :x: none |" >> "$summary"
+  echo "No finished '$profile' $platform build has fingerprint $hash."
 
-  if [ "$hash" = "$latest_hash" ]; then
-    echo "$platform: fingerprint matches the latest '$profile' build."
-    result=":white_check_mark: match"
-  else
-    mismatch=1
-    echo "$platform: fingerprint does not match the latest '$profile' build."
-    result=":x: mismatch"
-  fi
-  printf '  %-26s %s\n' "This commit:" "$hash" "Latest '$profile' build:" "${latest_hash:-none} ($latest_info)"
-  echo "| $platform | \`${hash:0:12}\` | $latest_cell | $result |" >> "$summary"
-
-  [ "$hash" != "$latest_hash" ] || continue
-
+  # Only for the "what changed" details, so a failed lookup must not hide the mismatch.
+  latest=$(eas build:list --platform "$platform" --build-profile "$profile" --status finished \
+    --limit 1 --json --non-interactive | json_field 0.id) || latest=""
   if [ -n "$latest" ]; then
     diff=$(eas fingerprint:compare --build-id "$latest" --environment "$profile" --non-interactive 2>/dev/null |
       grep -vE '^(Environment variables|🔧|- Computing|✔ Computed)' || true)
@@ -110,4 +85,4 @@ if [ "$mismatch" -eq 1 ]; then
 fi
 
 echo >> "$summary"
-echo "All platforms match the latest \`$profile\` build." >> "$summary"
+echo "All platforms match an existing \`$profile\` build." >> "$summary"
