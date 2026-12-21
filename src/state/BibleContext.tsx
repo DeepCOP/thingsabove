@@ -73,6 +73,9 @@ type BibleContextType = {
   preferencesSyncError: boolean;
   retryPreferencesSync: () => void;
   preferredVersionId: string;
+  /** The bundled version, readable for a single passage without changing the user's version. */
+  fallbackAdapter: BibleReadingAdapter;
+  fallbackVersionLabel: string;
 };
 
 const BibleContext = createContext<BibleContextType | null>(null);
@@ -536,6 +539,8 @@ export function BibleProvider({ children }: { children: ReactNode }) {
         preferencesSyncError: library.syncError,
         retryPreferencesSync: library.retrySync,
         preferredVersionId: persistedVersion,
+        fallbackAdapter: defaultAdapter,
+        fallbackVersionLabel: defaultVersion.shortLabel,
       }}>
       {children}
     </BibleContext.Provider>

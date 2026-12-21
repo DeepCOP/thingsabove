@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { useAuth } from '@/src/state/AuthContext';
+import { useApplyPendingBibleVersion } from '@/src/hooks/useApplyPendingBibleVersion';
 import { usePushNotifications } from '@/src/hooks/usePushNotifications';
 import { useAppStore } from '@/src/state/useAppStore';
 
@@ -47,6 +48,7 @@ export default function AppLayout() {
     pathname !== '/app/onboarding';
 
   usePushNotifications(isNotificationNavigationReady);
+  useApplyPendingBibleVersion();
 
   useEffect(() => {
     if (!userId) {

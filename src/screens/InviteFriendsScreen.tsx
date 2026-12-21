@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
+import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -24,6 +25,8 @@ type Props = {
   isSubmitting: boolean;
   isSharing: boolean;
   submitLabel: string;
+  /** Options for the shared invite link, shown under the intro card. */
+  linkOptions?: ReactNode;
 
   onToggle: (id: string) => void;
   onSelectAll: () => void;
@@ -39,6 +42,7 @@ export default function InviteFriendsScreen({
   isSubmitting,
   isSharing,
   submitLabel,
+  linkOptions,
   onToggle,
   onSelectAll,
   onClearSelection,
@@ -82,6 +86,8 @@ export default function InviteFriendsScreen({
           {t('inviteFriendsHint')}
         </Text>
       </View>
+
+      {linkOptions}
 
       {friends.length > 0 ? (
         <>

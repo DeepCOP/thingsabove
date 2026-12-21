@@ -2,7 +2,9 @@ import { useTranslation } from 'react-i18next';
 import { deleteAccount } from '@/src/api/mutations';
 import LoadingSpinner from '@/src/components/LoadingSpinner';
 import LanguageSelector from '@/src/components/LanguageSelector';
+import PlanOnlySettings from '@/src/components/PlanOnlySettings';
 import { useNotificationSettings } from '@/src/hooks/useNotificationSetting';
+import { usePlanOnlyMode } from '@/src/hooks/usePlanOnlyMode';
 import { registerForPushNotificationsAsync } from '@/src/hooks/usePushNotifications';
 import { openStoreReviewPage } from '@/src/lib/storeReview';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,7 +15,13 @@ import Constants from 'expo-constants';
 import { useState } from 'react';
 import { Alert, Platform, ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
 
-export default function NotificationSettingsScreen() {
+export default function SettingsScreen() {
+  const planOnly = usePlanOnlyMode();
+
+  return planOnly ? <PlanOnlySettings /> : <NotificationSettingsScreen />;
+}
+
+function NotificationSettingsScreen() {
   const { t } = useTranslation('app');
   const {
     aiNotificationsEnabled,

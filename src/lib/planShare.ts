@@ -1,5 +1,6 @@
 import i18n from '@/src/i18n';
 import * as ExpoLinking from 'expo-linking';
+import { inviteLinkSetupToParams, type InviteLinkSetup } from './planOnlyMode';
 
 const trimTrailingSlash = (value: string) => value.replace(/\/+$/, '');
 
@@ -26,19 +27,24 @@ export const buildPlanInvitationUrl = ({
   groupId,
   invitedBy,
   inviteCode,
+  setup,
 }: {
   planId: string;
   groupId: string;
   invitedBy?: string;
   inviteCode?: string;
+  setup?: InviteLinkSetup | null;
 }) => {
+  const setupParams = inviteLinkSetupToParams(setup);
+
   if (inviteCode?.trim()) {
-    return buildUrl(`/app/invite/${encodeURIComponent(inviteCode.trim())}`);
+    return buildUrl(`/app/invite/${encodeURIComponent(inviteCode.trim())}`, setupParams);
   }
 
   return buildUrl(`/app/devotional_detail/${planId}/invite`, {
     groupId,
     invitedBy,
+    ...setupParams,
   });
 };
 
@@ -49,6 +55,7 @@ export const buildPlanInvitationMessage = ({
   inviterName,
   inviteCode,
   planTitle,
+  setup,
 }: {
   planId: string;
   groupId: string;
@@ -56,12 +63,14 @@ export const buildPlanInvitationMessage = ({
   inviterName?: string;
   inviteCode?: string;
   planTitle?: string | null;
+  setup?: InviteLinkSetup | null;
 }) => {
   const invitationUrl = buildPlanInvitationUrl({
     planId,
     groupId,
     invitedBy,
     inviteCode,
+    setup,
   });
   const formattedPlanTitle = planTitle?.trim()
     ? i18n.t('sharePlanTitle', { ns: 'community', title: planTitle.trim() })

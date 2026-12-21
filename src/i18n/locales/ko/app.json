@@ -218,5 +218,9 @@
   "prayerNotificationMissingDetails": "이 기도 격려에는 필요한 정보가 없어 지금은 열 수 없습니다.",
   "addReaction": "반응 추가",
   "reactWith": "{{emoji}}(으)로 반응하기",
-  "removeReaction": "{{emoji}} 반응 취소"
+  "removeReaction": "{{emoji}} 반응 취소",
+  "bibleVersion": "성경 번역본",
+  "appView": "보기",
+  "planOnlyView": "플랜 전용 보기",
+  "planOnlyViewHint": "초대받은 플랜만 표시합니다. 끄면 전체 앱으로 전환됩니다."
 }

@@ -6,6 +6,11 @@ import type {
   BibleVersionInstallStatus,
   BibleVersionManifestEntry,
 } from '@/src/bible/types';
+import {
+  normalizeInviteVersionId,
+  type InviteLinkSetup,
+  type PlanOnlyModeState,
+} from '@/src/lib/planOnlyMode';
 import { DevotionalDays } from '@/src/types/types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
@@ -40,6 +45,19 @@ type ReflectAndShareRequest = {
   progressId: string;
   dayId: string;
   token: string;
+};
+
+/** Link options saved when an invite link is opened, until it is accepted or declined. */
+export type PendingInviteSetup = InviteLinkSetup & {
+  groupId: string;
+  savedAt: string;
+};
+
+/** A Bible version from an accepted invite, applied once the version catalog has it. */
+export type PendingBibleVersion = {
+  userId: string;
+  versionId: string;
+  savedAt: string;
 };
 
 type AppState = {
@@ -85,6 +103,18 @@ type AppState = {
 
   theme: ThemeMode;
   setTheme: (t: ThemeMode) => void;
+
+  planOnly: PlanOnlyModeState | null;
+  enterPlanOnly: (planOnly: PlanOnlyModeState) => void;
+  exitPlanOnly: () => void;
+
+  pendingInviteSetup: PendingInviteSetup | null;
+  setPendingInviteSetup: (setup: PendingInviteSetup) => void;
+  clearPendingInviteSetup: () => void;
+
+  pendingBibleVersion: PendingBibleVersion | null;
+  setPendingBibleVersion: (pending: PendingBibleVersion) => void;
+  clearPendingBibleVersion: () => void;
 };
 
 type PersistedAppState = Pick<
@@ -101,6 +131,9 @@ type PersistedAppState = Pick<
   | 'bibleVerseHighlights'
   | 'currentPlan'
   | 'theme'
+  | 'planOnly'
+  | 'pendingInviteSetup'
+  | 'pendingBibleVersion'
 >;
 
 const DEFAULT_SELECTED_BOOK: SelectedBibleBook = {
@@ -121,6 +154,9 @@ const DEFAULT_PERSISTED_STATE: PersistedAppState = {
   bibleVerseHighlights: {},
   currentPlan: null,
   theme: 'system',
+  planOnly: null,
+  pendingInviteSetup: null,
+  pendingBibleVersion: null,
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -278,6 +314,53 @@ const normalizeSavedBibleVersions = (
   );
 };
 
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim().length > 0;
+
+const normalizePlanOnly = (value: unknown): PlanOnlyModeState | null => {
+  if (
+    !isRecord(value) ||
+    !isNonEmptyString(value.userId) ||
+    !isNonEmptyString(value.progressId) ||
+    !isNonEmptyString(value.planId)
+  ) {
+    return null;
+  }
+
+  return {
+    userId: value.userId,
+    progressId: value.progressId,
+    planId: value.planId,
+    groupId: isNonEmptyString(value.groupId) ? value.groupId : null,
+  };
+};
+
+const normalizePendingInviteSetup = (value: unknown): PendingInviteSetup | null => {
+  if (!isRecord(value) || !isNonEmptyString(value.groupId)) return null;
+  const planOnly = value.planOnly === true;
+  const versionId = normalizeInviteVersionId(value.versionId);
+  if (!planOnly && !versionId) return null;
+
+  return {
+    groupId: value.groupId,
+    planOnly,
+    versionId,
+    savedAt: isNonEmptyString(value.savedAt) ? value.savedAt : new Date(0).toISOString(),
+  };
+};
+
+const normalizePendingBibleVersion = (value: unknown): PendingBibleVersion | null => {
+  if (!isRecord(value) || !isNonEmptyString(value.userId)) return null;
+  const versionId = normalizeInviteVersionId(value.versionId);
+  if (!versionId) return null;
+
+  return {
+    userId: value.userId,
+    versionId,
+    savedAt: isNonEmptyString(value.savedAt) ? value.savedAt : new Date(0).toISOString(),
+  };
+};
+
 const normalizeBibleVerseHighlights = (value: unknown): Record<string, BibleVerseHighlight> => {
   if (!isRecord(value)) {
     return {};
@@ -326,6 +409,9 @@ const partializeAppState = (state: AppState): PersistedAppState => ({
   bibleVerseHighlights: state.bibleVerseHighlights,
   currentPlan: state.currentPlan,
   theme: state.theme,
+  planOnly: state.planOnly,
+  pendingInviteSetup: state.pendingInviteSetup,
+  pendingBibleVersion: state.pendingBibleVersion,
 });
 
 const migrateAppState = (persistedState: unknown): PersistedAppState => {
@@ -356,6 +442,9 @@ const migrateAppState = (persistedState: unknown): PersistedAppState => {
       ? persistedState.currentPlan
       : DEFAULT_PERSISTED_STATE.currentPlan,
     theme: isThemeMode(persistedState.theme) ? persistedState.theme : DEFAULT_PERSISTED_STATE.theme,
+    planOnly: normalizePlanOnly(persistedState.planOnly),
+    pendingInviteSetup: normalizePendingInviteSetup(persistedState.pendingInviteSetup),
+    pendingBibleVersion: normalizePendingBibleVersion(persistedState.pendingBibleVersion),
   };
 };
 
@@ -435,6 +524,18 @@ export const useAppStore = create<AppState>()(
       theme: DEFAULT_PERSISTED_STATE.theme,
       setTheme: (theme) => set({ theme }),
 
+      planOnly: DEFAULT_PERSISTED_STATE.planOnly,
+      enterPlanOnly: (planOnly) => set({ planOnly }),
+      exitPlanOnly: () => set({ planOnly: null }),
+
+      pendingInviteSetup: DEFAULT_PERSISTED_STATE.pendingInviteSetup,
+      setPendingInviteSetup: (pendingInviteSetup) => set({ pendingInviteSetup }),
+      clearPendingInviteSetup: () => set({ pendingInviteSetup: null }),
+
+      pendingBibleVersion: DEFAULT_PERSISTED_STATE.pendingBibleVersion,
+      setPendingBibleVersion: (pendingBibleVersion) => set({ pendingBibleVersion }),
+      clearPendingBibleVersion: () => set({ pendingBibleVersion: null }),
+
       version: DEFAULT_PERSISTED_STATE.version,
       setVersion: (version) => set({ version }),
       bibleVersionStates: DEFAULT_PERSISTED_STATE.bibleVersionStates,
@@ -475,7 +576,7 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'app-storage',
-      version: 6,
+      version: 7,
       storage: createJSONStorage(() => AsyncStorage),
       migrate: (persistedState) => migrateAppState(persistedState),
       merge: (persistedState, currentState) => ({

@@ -218,5 +218,9 @@
   "prayerNotificationMissingDetails": "Faltan datos de este mensaje de ánimo y no se puede abrir en este momento.",
   "addReaction": "Añadir reacción",
   "reactWith": "Reaccionar con {{emoji}}",
-  "removeReaction": "Quitar la reacción {{emoji}}"
+  "removeReaction": "Quitar la reacción {{emoji}}",
+  "bibleVersion": "Versión de la Biblia",
+  "appView": "Vista",
+  "planOnlyView": "Vista solo del plan",
+  "planOnlyViewHint": "Muestra solo el plan al que te invitaron. Desactívala para usar la aplicación completa."
 }

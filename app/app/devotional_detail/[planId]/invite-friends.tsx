@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import InviteLinkOptions from '@/src/components/InviteLinkOptions';
 import LoadingSpinner from '@/src/components/LoadingSpinner';
 import PlanUnavailable from '@/src/components/PlanUnavailable';
 import { fetchPlanGroupInviteCode } from '@/src/api/groupQueries';
@@ -8,6 +9,7 @@ import { useFriends } from '@/src/hooks/useFriends';
 import { useInviteFriends } from '@/src/hooks/useInviteFriends';
 import { usePlanGroupMembers } from '@/src/hooks/usePlanGroup';
 import { useProfile } from '@/src/hooks/useProfile';
+import { EMPTY_INVITE_LINK_SETUP, type InviteLinkSetup } from '@/src/lib/planOnlyMode';
 import { buildPlanInvitationMessage } from '@/src/lib/planShare';
 import InviteFriendsScreen from '@/src/screens/InviteFriendsScreen';
 import { useAuth } from '@/src/state/AuthContext';
@@ -35,6 +37,7 @@ export default function InviteFriends() {
   const [currentProgressId, setCurrentProgressId] = useState(progressId);
   const [currentInviteCode, setCurrentInviteCode] = useState<string>();
   const [isSharing, setIsSharing] = useState(false);
+  const [linkSetup, setLinkSetup] = useState<InviteLinkSetup>(EMPTY_INVITE_LINK_SETUP);
 
   const friendsQuery = useFriends(session!.user.id);
   const planQuery = useFetchDevotionalPlanById(planId);
@@ -141,6 +144,7 @@ export default function InviteFriends() {
           inviteCode,
           inviterName,
           planTitle: planQuery.data?.title,
+          setup: linkSetup,
         }),
       });
     } catch (error) {
@@ -207,6 +211,9 @@ export default function InviteFriends() {
       isSubmitting={isSubmitting}
       isSharing={isSharing}
       submitLabel={submitLabel}
+      linkOptions={
+        <InviteLinkOptions value={linkSetup} onChange={setLinkSetup} disabled={isSharing} />
+      }
       onToggle={toggle}
       onSelectAll={() => setSelected(friends.map((f) => f.id))}
       onClearSelection={() => setSelected([])}

@@ -218,5 +218,9 @@
   "prayerNotificationMissingDetails": "Kulang ang detalye ng pampalakas-loob na ito sa panalangin kaya hindi ito mabuksan sa ngayon.",
   "addReaction": "Magdagdag ng reaksyon",
   "reactWith": "Mag-react gamit ang {{emoji}}",
-  "removeReaction": "Alisin ang reaksyong {{emoji}}"
+  "removeReaction": "Alisin ang reaksyong {{emoji}}",
+  "bibleVersion": "Bersyon ng Bibliya",
+  "appView": "View",
+  "planOnlyView": "Plan-only view",
+  "planOnlyViewHint": "Ipakita lang ang plan na pinag-imbitahan sa iyo. I-off para lumipat sa buong app."
 }

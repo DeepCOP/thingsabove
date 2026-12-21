@@ -218,5 +218,9 @@
   "prayerNotificationMissingDetails": "Cet encouragement à la prière ne contient pas assez de détails pour être ouvert pour le moment.",
   "addReaction": "Ajouter une réaction",
   "reactWith": "Réagir avec {{emoji}}",
-  "removeReaction": "Retirer la réaction {{emoji}}"
+  "removeReaction": "Retirer la réaction {{emoji}}",
+  "bibleVersion": "Version de la Bible",
+  "appView": "Affichage",
+  "planOnlyView": "Affichage du plan seul",
+  "planOnlyViewHint": "Affiche uniquement le plan auquel vous avez été invité. Désactivez-le pour passer à l'application complète."
 }

@@ -218,5 +218,9 @@
   "prayerNotificationMissingDetails": "This prayer encouragement is missing details and cannot be opened right now.",
   "addReaction": "Add reaction",
   "reactWith": "React with {{emoji}}",
-  "removeReaction": "Remove {{emoji}} reaction"
+  "removeReaction": "Remove {{emoji}} reaction",
+  "bibleVersion": "Bible version",
+  "appView": "View",
+  "planOnlyView": "Plan-only view",
+  "planOnlyViewHint": "Show only your invited plan. Turn off to switch to the full app."
 }

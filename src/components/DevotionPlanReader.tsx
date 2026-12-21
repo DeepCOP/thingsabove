@@ -4,7 +4,14 @@ import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { findBookInBible, getBibleDotComBookCode, getBookNameForId } from '@/src/bible/books';
+import type { BibleBookMetadata } from '@/src/bible/adapters/types';
+import {
+  findBookInBible,
+  getBibleDotComBookCode,
+  getBookNameForId,
+  getCanonicalBookIdByName,
+  getCanonicalBookName,
+} from '@/src/bible/books';
 import { localizeBibleError } from '@/src/bible/versionPresentation';
 import PlanCoverImage from '@/src/components/PlanCoverImage';
 import PlanUnavailable from '@/src/components/PlanUnavailable';
@@ -30,8 +37,36 @@ import {
 import { WebView } from 'react-native-webview';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBible } from '../state/BibleContext';
-import { DayItemsProgress, DayItemType } from '../types/types';
+import { DayItemsProgress, DayItemType, ParsedVerse } from '../types/types';
 import { parseVerseRef } from '../utils';
+
+/** Finds a reading's passage in one version's books, or null when that version can't show it. */
+const resolveScriptureReference = (
+  books: BibleBookMetadata[],
+  reference: ParsedVerse | null,
+): SelectedBibleBook | null => {
+  if (!reference) return null;
+
+  const matchedBook = findBookInBible(books, reference.book);
+  if (!matchedBook) return null;
+
+  const chapter = reference.chapter ?? matchedBook.chapters[0];
+  if (
+    chapter == null ||
+    !matchedBook.chapters.includes(chapter) ||
+    (reference.verseStart != null && reference.verseStart <= 0) ||
+    (reference.verseEnd != null && reference.verseEnd < (reference.verseStart ?? 1))
+  ) {
+    return null;
+  }
+
+  return {
+    bookId: matchedBook.id,
+    chapter,
+    verseStart: reference.verseStart,
+    verseEnd: reference.verseEnd,
+  };
+};
 
 const escapeHtml = (value: string) =>
   value
@@ -83,8 +118,19 @@ export default function DevotionalPlanReader({
   const router = useRouter();
   const storedSelectedBook = useAppStore((s) => s.selectedBook);
   const setSelectedBook = useAppStore((s) => s.setSelectedBook);
-  const { adapter, books, loadingVersionId, version, versionLabel, readerError, retryReader } =
-    useBible();
+  const {
+    adapter: versionAdapter,
+    books: versionBooks,
+    loadingVersionId,
+    versionLabel: activeVersionLabel,
+    readerError,
+    retryReader,
+    fallbackAdapter,
+    fallbackVersionLabel,
+  } = useBible();
+  // The reading (item id) the user chose to read in the bundled version instead.
+  const [fallbackItemId, setFallbackItemId] = useState<string | null>(null);
+  const [fallbackBooks, setFallbackBooks] = useState<BibleBookMetadata[] | null>(null);
   const [activeItemReference, setActiveItemReference] = useState<{
     itemId: string;
     reference: SelectedBibleBook;
@@ -248,34 +294,69 @@ export default function DevotionalPlanReader({
     return parseVerseRef(item.item_key);
   }, [item?.item_key, item?.item_type]);
 
-  const itemSelectedBook = useMemo<SelectedBibleBook | null>(() => {
-    if (!parsedReference) {
-      return null;
-    }
+  const versionReference = useMemo(
+    () => resolveScriptureReference(versionBooks, parsedReference),
+    [versionBooks, parsedReference],
+  );
+  const referenceBookId = parsedReference ? getCanonicalBookIdByName(parsedReference.book) : null;
+  const referenceBookName = referenceBookId
+    ? i18n.resolvedLanguage?.startsWith('en')
+      ? getCanonicalBookName(referenceBookId)
+      : tBible(`books.${referenceBookId}`, {
+          defaultValue: getCanonicalBookName(referenceBookId),
+        })
+    : '';
+  // Partial translations (often New Testament only) leave out some books or chapters.
+  const versionLacksReference =
+    item?.item_type === 'scripture' &&
+    Boolean(referenceBookId) &&
+    versionBooks.length > 0 &&
+    !versionReference;
+  const needsFallbackBooks =
+    versionLacksReference && versionAdapter.versionId !== fallbackAdapter.versionId;
 
-    const matchedBook = findBookInBible(books, parsedReference.book);
-    if (!matchedBook) {
-      return null;
-    }
+  useEffect(() => {
+    if (!needsFallbackBooks || fallbackBooks) return;
+    let cancelled = false;
 
-    const chapter = parsedReference.chapter ?? matchedBook.chapters[0];
-    if (
-      chapter == null ||
-      !matchedBook.chapters.includes(chapter) ||
-      (parsedReference.verseStart != null && parsedReference.verseStart <= 0) ||
-      (parsedReference.verseEnd != null &&
-        parsedReference.verseEnd < (parsedReference.verseStart ?? 1))
-    ) {
-      return null;
-    }
+    void Promise.resolve()
+      .then(() => fallbackAdapter.getBooks())
+      .then(
+        (nextBooks) => {
+          if (!cancelled) setFallbackBooks(nextBooks);
+        },
+        () => {
+          if (!cancelled) setFallbackBooks([]);
+        },
+      );
 
-    return {
-      bookId: matchedBook.id,
-      chapter,
-      verseStart: parsedReference.verseStart,
-      verseEnd: parsedReference.verseEnd,
+    return () => {
+      cancelled = true;
     };
-  }, [books, parsedReference]);
+  }, [fallbackAdapter, fallbackBooks, needsFallbackBooks]);
+
+  const fallbackReference = useMemo(
+    () =>
+      needsFallbackBooks && fallbackBooks
+        ? resolveScriptureReference(fallbackBooks, parsedReference)
+        : null,
+    [fallbackBooks, needsFallbackBooks, parsedReference],
+  );
+  const checkingFallback = needsFallbackBooks && fallbackBooks === null;
+  const readingFallback = fallbackItemId === item?.id && Boolean(fallbackReference);
+  const referenceBookInVersion = versionBooks.some((book) => book.id === referenceBookId);
+  // A missing chapter of a book the version has is a bad reference, unless another version has it.
+  const showMissingFromVersion =
+    versionLacksReference &&
+    !readingFallback &&
+    !checkingFallback &&
+    (Boolean(fallbackReference) || !referenceBookInVersion);
+
+  const adapter = readingFallback ? fallbackAdapter : versionAdapter;
+  const books = readingFallback && fallbackBooks ? fallbackBooks : versionBooks;
+  const version = adapter.versionId;
+  const versionLabel = readingFallback ? fallbackVersionLabel : activeVersionLabel;
+  const itemSelectedBook = readingFallback ? fallbackReference : versionReference;
 
   const hasUnavailableScriptureReference = item?.item_type === 'scripture' && !itemSelectedBook;
   const hasAppliedItemReference =
@@ -302,7 +383,7 @@ export default function DevotionalPlanReader({
     loading: loadingChapter,
     error: chapterError,
     retry: retryChapter,
-  } = useBibleChapter(currentBook?.id, chapterNumber, { enabled: canLoadChapter });
+  } = useBibleChapter(currentBook?.id, chapterNumber, { enabled: canLoadChapter, adapter });
   const verses = chapter?.verses;
 
   useEffect(() => {
@@ -448,8 +529,10 @@ export default function DevotionalPlanReader({
 
   const scriptureVerses = verses ?? [];
   const selectedVerseRange = getSelectedVerseRange();
-  const scriptureLoading = loadingChapter || (books.length === 0 && Boolean(loadingVersionId));
-  const readingError = chapterError ?? readerError;
+  const scriptureLoading =
+    loadingChapter || checkingFallback || (books.length === 0 && Boolean(loadingVersionId));
+  // The user's version failing to load doesn't matter while this reading uses the fallback.
+  const readingError = chapterError ?? (readingFallback ? null : readerError);
   const showScriptureUnavailableFallback =
     item?.item_type === 'scripture' &&
     !scriptureLoading &&
@@ -565,6 +648,34 @@ export default function DevotionalPlanReader({
               </Text>
             </TouchableOpacity>
           </View>
+        ) : showMissingFromVersion ? (
+          <View className="flex-1 items-center justify-center px-6">
+            <Text className="text-center text-xl font-semibold text-gray-900 dark:text-white">
+              {t('scriptureNotInVersion', {
+                book: referenceBookName,
+                version: activeVersionLabel,
+              })}
+            </Text>
+            <Text className="mt-3 text-center text-base text-gray-500 dark:text-gray-400">
+              {t('scriptureNotInVersionHint')}
+            </Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => router.push('/app/bible/versions')}
+              className="mt-6 min-w-56 items-center rounded-full bg-blue-600 px-6 py-3">
+              <Text className="text-base font-semibold text-white">{t('changeVersion')}</Text>
+            </TouchableOpacity>
+            {fallbackReference ? (
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => setFallbackItemId(item.id)}
+                className="mt-3 min-w-56 items-center rounded-full border border-gray-300 px-6 py-3 dark:border-gray-600">
+                <Text className="text-base font-semibold text-gray-900 dark:text-white">
+                  {t('readInVersion', { version: fallbackVersionLabel })}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
         ) : showScriptureUnavailableFallback ? (
           <View className="flex-1 items-center justify-center px-6">
             <Text className="text-center text-xl font-semibold text-gray-900 dark:text-white">
@@ -576,8 +687,17 @@ export default function DevotionalPlanReader({
           </View>
         ) : (
           <Animated.ScrollView scrollEventThrottle={16} ref={scrollRef} className="px-5 mb-20">
-            <View className="justify-center items-center pb-16 gap-4">
-              <Text className="text-center text-primary dark:text-gray-100 text-lg pt-28 font-MerriWeather300Light">
+            <View className="justify-center items-center pt-28 pb-16 gap-4">
+              {readingFallback ? (
+                <Text className="rounded-xl bg-blue-50 px-4 py-3 text-center text-sm text-blue-900 dark:bg-blue-950 dark:text-blue-100">
+                  {t('readingInFallbackVersion', {
+                    fallback: fallbackVersionLabel,
+                    version: activeVersionLabel,
+                    book: referenceBookName,
+                  })}
+                </Text>
+              ) : null}
+              <Text className="text-center text-primary dark:text-gray-100 text-lg font-MerriWeather300Light">
                 {currentBookName}
               </Text>
 

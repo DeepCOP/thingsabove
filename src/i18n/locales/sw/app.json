@@ -218,5 +218,9 @@
   "prayerNotificationMissingDetails": "Ujumbe huu wa kutia moyo kwa maombi hauna maelezo ya kutosha na hauwezi kufunguliwa kwa sasa.",
   "addReaction": "Ongeza hisia",
   "reactWith": "Toa hisia kwa {{emoji}}",
-  "removeReaction": "Ondoa hisia ya {{emoji}}"
+  "removeReaction": "Ondoa hisia ya {{emoji}}",
+  "bibleVersion": "Toleo la Biblia",
+  "appView": "Mwonekano",
+  "planOnlyView": "Mwonekano wa mpango pekee",
+  "planOnlyViewHint": "Onyesha mpango uliyoalikwa pekee. Zima ili kubadili kwenda programu kamili."
 }

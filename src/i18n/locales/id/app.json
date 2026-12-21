@@ -218,5 +218,9 @@
   "prayerNotificationMissingDetails": "Detail dukungan doa ini tidak lengkap dan saat ini tidak dapat dibuka.",
   "addReaction": "Tambahkan reaksi",
   "reactWith": "Beri reaksi {{emoji}}",
-  "removeReaction": "Hapus reaksi {{emoji}}"
+  "removeReaction": "Hapus reaksi {{emoji}}",
+  "bibleVersion": "Versi Alkitab",
+  "appView": "Tampilan",
+  "planOnlyView": "Tampilan rencana saja",
+  "planOnlyViewHint": "Hanya tampilkan rencana yang Anda diundang. Matikan untuk beralih ke aplikasi lengkap."
 }

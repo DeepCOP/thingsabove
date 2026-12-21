@@ -218,5 +218,9 @@
   "prayerNotificationMissingDetails": "此代祷鼓励通知缺少必要信息，暂时无法打开。",
   "addReaction": "添加回应",
   "reactWith": "用 {{emoji}} 回应",
-  "removeReaction": "取消 {{emoji}} 回应"
+  "removeReaction": "取消 {{emoji}} 回应",
+  "bibleVersion": "圣经译本",
+  "appView": "视图",
+  "planOnlyView": "仅计划视图",
+  "planOnlyViewHint": "只显示你受邀加入的计划。关闭后切换到完整应用。"
 }

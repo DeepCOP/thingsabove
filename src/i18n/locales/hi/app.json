@@ -218,5 +218,9 @@
   "prayerNotificationMissingDetails": "इस प्रार्थना प्रोत्साहन का विवरण अधूरा है, इसलिए इसे अभी खोला नहीं जा सकता।",
   "addReaction": "प्रतिक्रिया जोड़ें",
   "reactWith": "{{emoji}} से प्रतिक्रिया दें",
-  "removeReaction": "{{emoji}} प्रतिक्रिया हटाएँ"
+  "removeReaction": "{{emoji}} प्रतिक्रिया हटाएँ",
+  "bibleVersion": "बाइबल संस्करण",
+  "appView": "दृश्य",
+  "planOnlyView": "केवल योजना दृश्य",
+  "planOnlyViewHint": "केवल वह योजना दिखाएँ जिसमें आपको आमंत्रित किया गया है। पूरे ऐप पर जाने के लिए इसे बंद करें।"
 }

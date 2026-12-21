@@ -6,6 +6,8 @@ import { useMyPlanProgressPlans } from '@/src/hooks/usePlanProgress';
 import dayjs, { formatShortDate } from '@/src/lib/dayjs';
 import PlanInvitationScreen from '@/src/screens/PlanInvitationScreen';
 import { useAuth } from '@/src/state/AuthContext';
+import { useBible } from '@/src/state/BibleContext';
+import { useAppStore } from '@/src/state/useAppStore';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Href, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
@@ -26,6 +28,15 @@ export default function PlanInvitation() {
   const declineMutation = useDeclinePlanInvite(groupId, session?.user?.id);
   const myPlanProgressPlansQuery = useMyPlanProgressPlans(session?.user?.id);
 
+  const pendingInviteSetup = useAppStore((state) =>
+    state.pendingInviteSetup?.groupId === groupId ? state.pendingInviteSetup : null,
+  );
+  const { versions } = useBible();
+  const inviteVersionLabel = pendingInviteSetup?.versionId
+    ? (versions.find((version) => version.id === pendingInviteSetup.versionId)?.shortLabel ??
+      pendingInviteSetup.versionId)
+    : undefined;
+
   const planGroupQuery = usePlanGroupInvitation(groupId);
   const planGroupMembersQuery = usePlanGroupInvitationMembers(groupId);
   const members = planGroupMembersQuery.data ?? [];
@@ -34,6 +45,33 @@ export default function PlanInvitation() {
   const existingProgress = myPlanProgressPlansQuery.data?.find(
     (progress) => progress.group_id === groupId && progress.plan_id === planId,
   );
+  const applyInviteSetup = (progressId: string) => {
+    const userId = session?.user?.id;
+    const { pendingInviteSetup: setup, ...store } = useAppStore.getState();
+
+    if (!userId || !setup || setup.groupId !== groupId) return false;
+
+    if (setup.versionId) {
+      store.setPendingBibleVersion({
+        userId,
+        versionId: setup.versionId,
+        savedAt: new Date().toISOString(),
+      });
+    }
+
+    if (setup.planOnly) {
+      store.enterPlanOnly({ userId, progressId, planId, groupId });
+    }
+
+    store.clearPendingInviteSetup();
+    return setup.planOnly;
+  };
+
+  const openAsPlanOnlyHome = (progressId: string) => {
+    if (router.canDismiss()) router.dismissAll();
+    router.replace({ pathname: '/app/plan_progress/[progressId]', params: { progressId } });
+  };
+
   const handleLeaveInvitation = () => {
     if (router.canGoBack()) {
       router.back();
@@ -119,6 +157,8 @@ export default function PlanInvitation() {
         isAccepting={acceptMutation.isPending}
         isDeclining={declineMutation.isPending}
         isContinuing={myPlanProgressPlansQuery.isLoading}
+        opensInPlanOnlyView={!!pendingInviteSetup?.planOnly}
+        inviteBibleVersionLabel={inviteVersionLabel}
         onAccept={() => {
           if (isGuest) {
             router.push({
@@ -139,6 +179,11 @@ export default function PlanInvitation() {
             {
               onSuccess: (progress) => {
                 if (!progress) return;
+                if (applyInviteSetup(progress.id)) {
+                  openAsPlanOnlyHome(progress.id);
+                  return;
+                }
+
                 router.replace({
                   pathname: '/app/plan_progress/[progressId]',
                   params: { progressId: progress.id },
@@ -150,6 +195,11 @@ export default function PlanInvitation() {
         onContinue={
           existingProgress?.progress_id
             ? () => {
+                if (applyInviteSetup(existingProgress.progress_id)) {
+                  openAsPlanOnlyHome(existingProgress.progress_id);
+                  return;
+                }
+
                 router.push({
                   pathname: '/app/plan_progress/[progressId]',
                   params: { progressId: existingProgress.progress_id },
@@ -158,6 +208,10 @@ export default function PlanInvitation() {
             : undefined
         }
         onDecline={() => {
+          if (pendingInviteSetup) {
+            useAppStore.getState().clearPendingInviteSetup();
+          }
+
           if (isGuest) {
             handleLeaveInvitation();
             return;

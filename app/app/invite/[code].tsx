@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/src/components/LoadingSpinner';
 import { resolveInviteCode } from '@/src/api/inviteQueries';
+import { useRememberInviteLinkSetup } from '@/src/hooks/useRememberInviteLinkSetup';
+import { inviteLinkSetupToParams, parseInviteLinkSetup } from '@/src/lib/planOnlyMode';
 import { useQuery } from '@tanstack/react-query';
 import { Href, Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 const getFirstParam = (value: string | string[] | undefined) =>
@@ -11,7 +13,11 @@ const getFirstParam = (value: string | string[] | undefined) =>
 
 export default function InviteCodeHandoff() {
   const { t } = useTranslation('community');
-  const { code } = useLocalSearchParams<{ code?: string | string[] }>();
+  const { code, view, version } = useLocalSearchParams<{
+    code?: string | string[];
+    view?: string | string[];
+    version?: string | string[];
+  }>();
   const router = useRouter();
   const inviteCode = getFirstParam(code)?.trim().toLowerCase() ?? '';
   const inviteQuery = useQuery({
@@ -20,17 +26,28 @@ export default function InviteCodeHandoff() {
     queryFn: async () => await resolveInviteCode({ code: inviteCode }),
   });
   const invite = inviteQuery.data;
+  const linkSetup = useMemo(() => parseInviteLinkSetup({ view, version }), [view, version]);
+
+  useRememberInviteLinkSetup(
+    invite?.type === 'plan_group' ? invite.group_id : undefined,
+    linkSetup,
+  );
 
   useEffect(() => {
     if (!invite) return;
 
     if (invite.type === 'plan_group') {
+      const setupParams = Object.fromEntries(
+        Object.entries(inviteLinkSetupToParams(linkSetup)).filter(([, value]) => value),
+      );
+
       router.replace({
         pathname: '/app/devotional_detail/[planId]/invite',
         params: {
           planId: invite.plan_id,
           groupId: invite.group_id,
           invitedBy: invite.invited_by,
+          ...setupParams,
         },
       } as Href);
       return;
@@ -43,7 +60,7 @@ export default function InviteCodeHandoff() {
         invitedBy: invite.invited_by,
       },
     } as Href);
-  }, [invite, router]);
+  }, [invite, linkSetup, router]);
 
   const hasLookupFailed = !inviteCode || inviteQuery.isError || (!inviteQuery.isLoading && !invite);
 

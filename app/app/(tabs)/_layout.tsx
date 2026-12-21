@@ -1,14 +1,22 @@
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import React from 'react';
 import { useColorScheme } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { usePlanOnlyMode } from '@/src/hooks/usePlanOnlyMode';
+import { getPlanOnlyHomeHref } from '@/src/lib/planOnlyMode';
 
 export default function TabLayout() {
   const { t } = useTranslation('app');
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
+  const planOnly = usePlanOnlyMode();
+
+  if (planOnly) {
+    return <Redirect href={getPlanOnlyHomeHref(planOnly)} />;
+  }
 
   return (
     <>
