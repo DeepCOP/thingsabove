@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/src/components/LoadingSpinner';
 import { resolveInviteCode } from '@/src/api/inviteQueries';
 import { useRememberInviteLinkSetup } from '@/src/hooks/useRememberInviteLinkSetup';
-import { inviteLinkSetupToParams, parseInviteLinkSetup } from '@/src/lib/planOnlyMode';
+import { inviteLinkSetupToParams, parseInviteLinkSetup } from '@/src/lib/focusedMode';
 import { useQuery } from '@tanstack/react-query';
 import { Href, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo } from 'react';

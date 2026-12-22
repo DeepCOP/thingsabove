@@ -1,6 +1,6 @@
 import LoadingSpinner from '@/src/components/LoadingSpinner';
 import { useRememberInviteLinkSetup } from '@/src/hooks/useRememberInviteLinkSetup';
-import { parseInviteLinkSetup } from '@/src/lib/planOnlyMode';
+import { parseInviteLinkSetup } from '@/src/lib/focusedMode';
 import { useAuth } from '@/src/state/AuthContext';
 import { Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo } from 'react';

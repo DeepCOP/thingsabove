@@ -1,4 +1,4 @@
-import type { InviteLinkSetup } from '@/src/lib/planOnlyMode';
+import type { InviteLinkSetup } from '@/src/lib/focusedMode';
 import { useBible } from '@/src/state/BibleContext';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
@@ -24,7 +24,6 @@ type Props = {
 
 type VersionOption = { id: string | null; shortLabel: string; label?: string };
 
-/** Options for the shared invite link: plan-only view and a Bible version. */
 export default function InviteLinkOptions({ value, onChange, disabled = false }: Props) {
   const { t } = useTranslation('plans');
   const dark = useColorScheme() === 'dark';
@@ -53,16 +52,16 @@ export default function InviteLinkOptions({ value, onChange, disabled = false }:
 
       <View className="mt-3 flex-row items-center">
         <View className="flex-1 pr-4">
-          <Text className="font-semibold text-gray-900 dark:text-white">{t('planOnlyView')}</Text>
+          <Text className="font-semibold text-gray-900 dark:text-white">{t('focusedMode')}</Text>
           <Text className="mt-1 text-xs leading-5 text-gray-600 dark:text-gray-400">
-            {t('planOnlyViewLinkHint')}
+            {t('focusedModeLinkHint')}
           </Text>
         </View>
         <Switch
-          accessibilityLabel={t('planOnlyView')}
+          accessibilityLabel={t('focusedMode')}
           disabled={disabled}
-          value={value.planOnly}
-          onValueChange={(planOnly) => onChange({ ...value, planOnly })}
+          value={value.focusedMode}
+          onValueChange={(focusedMode) => onChange({ ...value, focusedMode })}
         />
       </View>
 

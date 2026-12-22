@@ -220,7 +220,17 @@
   "reactWith": "React with {{emoji}}",
   "removeReaction": "Remove {{emoji}} reaction",
   "bibleVersion": "Bible version",
-  "appView": "View",
-  "planOnlyView": "Plan-only view",
-  "planOnlyViewHint": "Show only your invited plan. Turn off to switch to the full app."
+  "appExperience": "App experience",
+  "focusedMode": "Focused Mode",
+  "focusedModeHint": "Show only your selected reading plan.",
+  "focusedReadingPlan": "Focused reading plan",
+  "chooseFocusedPlan": "Choose a plan",
+  "noPlansToFocus": "Start a reading plan to choose it here.",
+  "planCompleted": "Completed",
+  "inviteVersionDownloadTitle": "Download {{version}}?",
+  "inviteVersionDownloadMessage": "This plan invite uses the {{label}} Bible. Downloading it uses {{size}} of data and storage.",
+  "inviteVersionDownloadMessageNoSize": "This plan invite uses the {{label}} Bible. It needs to be downloaded to your phone.",
+  "inviteVersionDownloadFailedTitle": "Couldn't download {{version}}",
+  "inviteVersionDownloadFailedMessage": "Check your connection and try again. You can also download it later from Bible versions.",
+  "notNow": "Not now"
 }

@@ -220,7 +220,17 @@
   "reactWith": "Beri reaksi {{emoji}}",
   "removeReaction": "Hapus reaksi {{emoji}}",
   "bibleVersion": "Versi Alkitab",
-  "appView": "Tampilan",
-  "planOnlyView": "Tampilan rencana saja",
-  "planOnlyViewHint": "Hanya tampilkan rencana yang Anda diundang. Matikan untuk beralih ke aplikasi lengkap."
+  "appExperience": "Pengalaman aplikasi",
+  "focusedMode": "Mode Fokus",
+  "focusedModeHint": "Tampilkan hanya rencana bacaan yang Anda pilih.",
+  "focusedReadingPlan": "Rencana bacaan fokus",
+  "chooseFocusedPlan": "Pilih rencana",
+  "noPlansToFocus": "Mulai rencana bacaan untuk memilihnya di sini.",
+  "planCompleted": "Selesai",
+  "inviteVersionDownloadTitle": "Unduh {{version}}?",
+  "inviteVersionDownloadMessage": "Undangan rencana ini menggunakan Alkitab {{label}}. Mengunduhnya memakai {{size}} data dan penyimpanan.",
+  "inviteVersionDownloadMessageNoSize": "Undangan rencana ini menggunakan Alkitab {{label}}. Alkitab ini perlu diunduh ke ponsel Anda.",
+  "inviteVersionDownloadFailedTitle": "Tidak dapat mengunduh {{version}}",
+  "inviteVersionDownloadFailedMessage": "Periksa koneksi Anda lalu coba lagi. Anda juga bisa mengunduhnya nanti dari Versi Alkitab.",
+  "notNow": "Nanti saja"
 }

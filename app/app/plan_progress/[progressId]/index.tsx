@@ -26,7 +26,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import LoadingSpinner from '@/src/components/LoadingSpinner';
 import { usePlanGroup, usePlanGroupMembers } from '@/src/hooks/usePlanGroup';
-import { usePlanOnlyMode } from '@/src/hooks/usePlanOnlyMode';
+import { useFocusedMode, useFocusedModeNavigation } from '@/src/hooks/useFocusedMode';
 import PlanProgressScreen from '@/src/screens/PlanProgressScreen';
 import { DayItemsProgress, DayItemType } from '@/src/types/types';
 import {
@@ -51,10 +51,10 @@ export default function PlanProgress() {
   const qc = useQueryClient();
   const { clearReflectAndShareRequest, reflectAndShareRequest, setMissedDays } = useAppStore();
   const { session, loading: sessionLoading } = useAuth();
-  const planOnly = usePlanOnlyMode();
-  // In plan-only view this plan is the app's home screen: nothing sits behind it.
-  const isPlanOnlyHome = !!planOnly && planOnly.progressId === progressIdParam;
-  const exitPlanOnly = useAppStore((state) => state.exitPlanOnly);
+  const focused = useFocusedMode();
+  const { openFullApp } = useFocusedModeNavigation();
+  // In focused mode this plan is the app's only screen: nothing sits behind it.
+  const isFocusedHome = !!focused.homeProgressId && focused.homeProgressId === progressIdParam;
   const { planProgressQuery } = usePlanProgress(
     progressIdParam as string,
     session?.user?.id as string,
@@ -324,14 +324,11 @@ export default function PlanProgress() {
     return (
       <View className="flex-1 justify-center items-center px-6">
         <Text className="dark:text-white">{t('planNotFound')}</Text>
-        {isPlanOnlyHome ? (
+        {focused.enabled ? (
           <TouchableOpacity
             accessibilityRole="button"
             className="mt-5 rounded-full bg-black px-5 py-3 dark:bg-white"
-            onPress={() => {
-              exitPlanOnly();
-              router.replace('/app/(tabs)/PlansTab');
-            }}>
+            onPress={openFullApp}>
             <Text className="font-semibold text-white dark:text-black">{t('switchToFullApp')}</Text>
           </TouchableOpacity>
         ) : null}
@@ -348,7 +345,7 @@ export default function PlanProgress() {
           headerStyle: {
             backgroundColor: colorScheme === 'dark' ? '#000' : '#fff',
           },
-          ...(isPlanOnlyHome ? { headerBackVisible: false, gestureEnabled: false } : {}),
+          ...(isFocusedHome ? { headerBackVisible: false, gestureEnabled: false } : {}),
           headerRight: () => (
             <TouchableOpacity
               accessibilityRole="button"
@@ -471,7 +468,7 @@ export default function PlanProgress() {
               </TouchableOpacity>
             )}
 
-            {isPlanOnlyHome ? (
+            {isFocusedHome ? (
               <TouchableOpacity
                 onPress={() => {
                   setMenuVisible(false);
@@ -489,8 +486,8 @@ export default function PlanProgress() {
               </TouchableOpacity>
             ) : null}
 
-            {/* Stopping the plan would leave plan-only view with nothing to show. */}
-            {!isPlanOnlyHome ? (
+            {/* Stopping the plan would leave focused mode with nothing to show. */}
+            {!isFocusedHome ? (
               <TouchableOpacity
                 disabled={stopPlanProgressMutation.isPending}
                 className={`flex-row items-center px-4 py-3 ${

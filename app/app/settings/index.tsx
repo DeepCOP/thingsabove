@@ -2,9 +2,10 @@ import { useTranslation } from 'react-i18next';
 import { deleteAccount } from '@/src/api/mutations';
 import LoadingSpinner from '@/src/components/LoadingSpinner';
 import LanguageSelector from '@/src/components/LanguageSelector';
-import PlanOnlySettings from '@/src/components/PlanOnlySettings';
+import FocusedModeSection from '@/src/components/FocusedModeSection';
+import FocusedModeSettings from '@/src/components/FocusedModeSettings';
 import { useNotificationSettings } from '@/src/hooks/useNotificationSetting';
-import { usePlanOnlyMode } from '@/src/hooks/usePlanOnlyMode';
+import { useFocusedMode } from '@/src/hooks/useFocusedMode';
 import { registerForPushNotificationsAsync } from '@/src/hooks/usePushNotifications';
 import { openStoreReviewPage } from '@/src/lib/storeReview';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,9 +17,9 @@ import { useState } from 'react';
 import { Alert, Platform, ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
 
 export default function SettingsScreen() {
-  const planOnly = usePlanOnlyMode();
+  const { homeProgressId } = useFocusedMode();
 
-  return planOnly ? <PlanOnlySettings /> : <NotificationSettingsScreen />;
+  return homeProgressId ? <FocusedModeSettings /> : <NotificationSettingsScreen />;
 }
 
 function NotificationSettingsScreen() {
@@ -102,6 +103,7 @@ function NotificationSettingsScreen() {
     <ScrollView
       className="flex-1 bg-white dark:bg-black px-4 pt-6"
       contentContainerStyle={{ paddingBottom: 48 }}>
+      <FocusedModeSection />
       <LanguageSelector />
       <Text className="text-xl font-bold dark:text-white mb-6">{t('notifications')}</Text>
       {loading ? <LoadingSpinner /> : null}

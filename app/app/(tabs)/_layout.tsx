@@ -5,17 +5,22 @@ import React from 'react';
 import { useColorScheme } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { usePlanOnlyMode } from '@/src/hooks/usePlanOnlyMode';
-import { getPlanOnlyHomeHref } from '@/src/lib/planOnlyMode';
+import LoadingSpinner from '@/src/components/LoadingSpinner';
+import { useFocusedMode } from '@/src/hooks/useFocusedMode';
+import { getFocusedHomeHref } from '@/src/lib/focusedMode';
 
 export default function TabLayout() {
   const { t } = useTranslation('app');
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
-  const planOnly = usePlanOnlyMode();
+  const focused = useFocusedMode();
 
-  if (planOnly) {
-    return <Redirect href={getPlanOnlyHomeHref(planOnly)} />;
+  if (focused.homeProgressId) {
+    return <Redirect href={getFocusedHomeHref(focused.homeProgressId)} />;
+  }
+
+  if (focused.resolving) {
+    return <LoadingSpinner />;
   }
 
   return (

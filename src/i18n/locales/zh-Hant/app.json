@@ -220,7 +220,17 @@
   "reactWith": "用 {{emoji}} 回應",
   "removeReaction": "取消 {{emoji}} 回應",
   "bibleVersion": "聖經譯本",
-  "appView": "檢視",
-  "planOnlyView": "僅計畫檢視",
-  "planOnlyViewHint": "只顯示你受邀加入的計畫。關閉後切換到完整應用程式。"
+  "appExperience": "應用程式體驗",
+  "focusedMode": "專注模式",
+  "focusedModeHint": "只顯示你選擇的讀經計畫。",
+  "focusedReadingPlan": "專注的讀經計畫",
+  "chooseFocusedPlan": "選擇計畫",
+  "noPlansToFocus": "開始一個讀經計畫後即可在此選擇。",
+  "planCompleted": "已完成",
+  "inviteVersionDownloadTitle": "下載 {{version}}？",
+  "inviteVersionDownloadMessage": "此計畫邀請使用 {{label}} 聖經。下載將佔用 {{size}} 的流量和儲存空間。",
+  "inviteVersionDownloadMessageNoSize": "此計畫邀請使用 {{label}} 聖經。需要將其下載到你的手機。",
+  "inviteVersionDownloadFailedTitle": "無法下載 {{version}}",
+  "inviteVersionDownloadFailedMessage": "請檢查網路連線後重試。你也可以稍後在聖經譯本中下載。",
+  "notNow": "以後再說"
 }

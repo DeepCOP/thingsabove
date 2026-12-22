@@ -220,7 +220,17 @@
   "reactWith": "Réagir avec {{emoji}}",
   "removeReaction": "Retirer la réaction {{emoji}}",
   "bibleVersion": "Version de la Bible",
-  "appView": "Affichage",
-  "planOnlyView": "Affichage du plan seul",
-  "planOnlyViewHint": "Affiche uniquement le plan auquel vous avez été invité. Désactivez-le pour passer à l'application complète."
+  "appExperience": "Expérience de l'app",
+  "focusedMode": "Mode concentration",
+  "focusedModeHint": "Affiche uniquement le plan de lecture choisi.",
+  "focusedReadingPlan": "Plan de lecture ciblé",
+  "chooseFocusedPlan": "Choisir un plan",
+  "noPlansToFocus": "Commencez un plan de lecture pour le choisir ici.",
+  "planCompleted": "Terminé",
+  "inviteVersionDownloadTitle": "Télécharger {{version}} ?",
+  "inviteVersionDownloadMessage": "Cette invitation au plan utilise la Bible {{label}}. Son téléchargement utilise {{size}} de données et de stockage.",
+  "inviteVersionDownloadMessageNoSize": "Cette invitation au plan utilise la Bible {{label}}. Elle doit être téléchargée sur votre téléphone.",
+  "inviteVersionDownloadFailedTitle": "Impossible de télécharger {{version}}",
+  "inviteVersionDownloadFailedMessage": "Vérifiez votre connexion et réessayez. Vous pouvez aussi la télécharger plus tard depuis Versions de la Bible.",
+  "notNow": "Pas maintenant"
 }

@@ -33,8 +33,8 @@ type Props = {
   isDeclining: boolean;
   isContinuing?: boolean;
 
-  /** The invite link turns on plan-only view for whoever joins with it. */
-  opensInPlanOnlyView?: boolean;
+  /** The invite link turns on focused mode for whoever joins with it. */
+  opensInFocusedMode?: boolean;
   /** The Bible version the invite link sets, as a short label such as "NIV". */
   inviteBibleVersionLabel?: string;
 
@@ -57,7 +57,7 @@ export default function PlanInvitationScreen({
   isAccepting,
   isDeclining,
   isContinuing,
-  opensInPlanOnlyView = false,
+  opensInFocusedMode = false,
   inviteBibleVersionLabel,
   onAccept,
   onContinue,
@@ -68,7 +68,7 @@ export default function PlanInvitationScreen({
   const inviterName = [firstName, lastName].filter(Boolean).join(' ').trim();
   const isBusy = isAccepting || isDeclining;
   const iconColor = useColorScheme() === 'dark' ? '#e5e7eb' : '#111827';
-  const hasLinkSetup = opensInPlanOnlyView || !!inviteBibleVersionLabel;
+  const hasLinkSetup = opensInFocusedMode || !!inviteBibleVersionLabel;
 
   return (
     <View className="flex-1 bg-white dark:bg-black px-6 ">
@@ -128,7 +128,7 @@ export default function PlanInvitationScreen({
             <Text className="mb-3 text-sm font-semibold text-gray-900 dark:text-white">
               {t('inviteLinkSetsUp')}
             </Text>
-            {opensInPlanOnlyView ? (
+            {opensInFocusedMode ? (
               <View className="flex-row items-start">
                 <Ionicons
                   name="phone-portrait-outline"
@@ -138,16 +138,16 @@ export default function PlanInvitationScreen({
                 />
                 <View className="ml-3 flex-1">
                   <Text className="font-semibold text-gray-900 dark:text-white">
-                    {t('planOnlyView')}
+                    {t('focusedMode')}
                   </Text>
                   <Text className="mt-1 text-sm leading-5 text-gray-600 dark:text-gray-400">
-                    {t('inviteOpensInPlanOnlyView')}
+                    {t('inviteOpensInFocusedMode')}
                   </Text>
                 </View>
               </View>
             ) : null}
             {inviteBibleVersionLabel ? (
-              <View className={`flex-row items-start${opensInPlanOnlyView ? ' mt-4' : ''}`}>
+              <View className={`flex-row items-start${opensInFocusedMode ? ' mt-4' : ''}`}>
                 <Ionicons name="book-outline" size={20} color={iconColor} accessible={false} />
                 <View className="ml-3 flex-1">
                   <Text className="font-semibold text-gray-900 dark:text-white">

@@ -1,6 +1,6 @@
 import i18n from '@/src/i18n';
 import * as ExpoLinking from 'expo-linking';
-import { inviteLinkSetupToParams, type InviteLinkSetup } from './planOnlyMode';
+import { inviteLinkSetupToParams, type InviteLinkSetup } from './focusedMode';
 
 const trimTrailingSlash = (value: string) => value.replace(/\/+$/, '');
 

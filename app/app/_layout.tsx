@@ -8,6 +8,7 @@ import { StyleSheet } from 'react-native';
 
 import { useAuth } from '@/src/state/AuthContext';
 import { useApplyPendingBibleVersion } from '@/src/hooks/useApplyPendingBibleVersion';
+import { useFocusedModeSync } from '@/src/hooks/useFocusedModeSync';
 import { usePushNotifications } from '@/src/hooks/usePushNotifications';
 import { useAppStore } from '@/src/state/useAppStore';
 
@@ -49,6 +50,7 @@ export default function AppLayout() {
 
   usePushNotifications(isNotificationNavigationReady);
   useApplyPendingBibleVersion();
+  useFocusedModeSync();
 
   useEffect(() => {
     if (!userId) {

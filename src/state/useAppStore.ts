@@ -7,10 +7,11 @@ import type {
   BibleVersionManifestEntry,
 } from '@/src/bible/types';
 import {
+  DEFAULT_FOCUSED_MODE_SETTINGS,
   normalizeInviteVersionId,
+  type FocusedModeSettings,
   type InviteLinkSetup,
-  type PlanOnlyModeState,
-} from '@/src/lib/planOnlyMode';
+} from '@/src/lib/focusedMode';
 import { DevotionalDays } from '@/src/types/types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
@@ -104,9 +105,19 @@ type AppState = {
   theme: ThemeMode;
   setTheme: (t: ThemeMode) => void;
 
-  planOnly: PlanOnlyModeState | null;
-  enterPlanOnly: (planOnly: PlanOnlyModeState) => void;
-  exitPlanOnly: () => void;
+  /** Focused-mode settings by account id; see FocusedModeSettings. */
+  focusedMode: Record<string, FocusedModeSettings>;
+  /** A local edit of the account-wide settings, sent to the server by useFocusedModeSync. */
+  updateFocusedMode: (
+    userId: string,
+    patch: Partial<Pick<FocusedModeSettings, 'enabled' | 'planId' | 'progressId'>>,
+  ) => void;
+  /** Applies the server's settings, unless local edits are still waiting to be sent. */
+  applyRemoteFocusedMode: (
+    userId: string,
+    remote: Pick<FocusedModeSettings, 'enabled' | 'planId'>,
+  ) => void;
+  markFocusedModeSynced: (userId: string, revision: number) => void;
 
   pendingInviteSetup: PendingInviteSetup | null;
   setPendingInviteSetup: (setup: PendingInviteSetup) => void;
@@ -131,7 +142,7 @@ type PersistedAppState = Pick<
   | 'bibleVerseHighlights'
   | 'currentPlan'
   | 'theme'
-  | 'planOnly'
+  | 'focusedMode'
   | 'pendingInviteSetup'
   | 'pendingBibleVersion'
 >;
@@ -154,7 +165,7 @@ const DEFAULT_PERSISTED_STATE: PersistedAppState = {
   bibleVerseHighlights: {},
   currentPlan: null,
   theme: 'system',
-  planOnly: null,
+  focusedMode: {},
   pendingInviteSetup: null,
   pendingBibleVersion: null,
 };
@@ -317,33 +328,42 @@ const normalizeSavedBibleVersions = (
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0;
 
-const normalizePlanOnly = (value: unknown): PlanOnlyModeState | null => {
-  if (
-    !isRecord(value) ||
-    !isNonEmptyString(value.userId) ||
-    !isNonEmptyString(value.progressId) ||
-    !isNonEmptyString(value.planId)
-  ) {
-    return null;
-  }
+const toRevision = (value: unknown) =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : 0;
 
-  return {
-    userId: value.userId,
-    progressId: value.progressId,
-    planId: value.planId,
-    groupId: isNonEmptyString(value.groupId) ? value.groupId : null,
-  };
+const normalizeFocusedMode = (value: unknown): Record<string, FocusedModeSettings> => {
+  if (!isRecord(value)) return {};
+
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([userId, entry]) => {
+      if (!isNonEmptyString(userId) || !isRecord(entry)) return [];
+      const revision = toRevision(entry.revision);
+
+      return [
+        [
+          userId,
+          {
+            enabled: entry.enabled === true,
+            planId: isNonEmptyString(entry.planId) ? entry.planId : null,
+            progressId: isNonEmptyString(entry.progressId) ? entry.progressId : null,
+            revision,
+            syncedRevision: Math.min(toRevision(entry.syncedRevision), revision),
+          },
+        ],
+      ];
+    }),
+  );
 };
 
 const normalizePendingInviteSetup = (value: unknown): PendingInviteSetup | null => {
   if (!isRecord(value) || !isNonEmptyString(value.groupId)) return null;
-  const planOnly = value.planOnly === true;
+  const focusedMode = value.focusedMode === true;
   const versionId = normalizeInviteVersionId(value.versionId);
-  if (!planOnly && !versionId) return null;
+  if (!focusedMode && !versionId) return null;
 
   return {
     groupId: value.groupId,
-    planOnly,
+    focusedMode,
     versionId,
     savedAt: isNonEmptyString(value.savedAt) ? value.savedAt : new Date(0).toISOString(),
   };
@@ -409,7 +429,7 @@ const partializeAppState = (state: AppState): PersistedAppState => ({
   bibleVerseHighlights: state.bibleVerseHighlights,
   currentPlan: state.currentPlan,
   theme: state.theme,
-  planOnly: state.planOnly,
+  focusedMode: state.focusedMode,
   pendingInviteSetup: state.pendingInviteSetup,
   pendingBibleVersion: state.pendingBibleVersion,
 });
@@ -442,7 +462,7 @@ const migrateAppState = (persistedState: unknown): PersistedAppState => {
       ? persistedState.currentPlan
       : DEFAULT_PERSISTED_STATE.currentPlan,
     theme: isThemeMode(persistedState.theme) ? persistedState.theme : DEFAULT_PERSISTED_STATE.theme,
-    planOnly: normalizePlanOnly(persistedState.planOnly),
+    focusedMode: normalizeFocusedMode(persistedState.focusedMode),
     pendingInviteSetup: normalizePendingInviteSetup(persistedState.pendingInviteSetup),
     pendingBibleVersion: normalizePendingBibleVersion(persistedState.pendingBibleVersion),
   };
@@ -524,9 +544,48 @@ export const useAppStore = create<AppState>()(
       theme: DEFAULT_PERSISTED_STATE.theme,
       setTheme: (theme) => set({ theme }),
 
-      planOnly: DEFAULT_PERSISTED_STATE.planOnly,
-      enterPlanOnly: (planOnly) => set({ planOnly }),
-      exitPlanOnly: () => set({ planOnly: null }),
+      focusedMode: DEFAULT_PERSISTED_STATE.focusedMode,
+      updateFocusedMode: (userId, patch) =>
+        set((state) => {
+          const current = state.focusedMode[userId] ?? DEFAULT_FOCUSED_MODE_SETTINGS;
+          const next = { ...current, ...patch };
+          if (next.planId !== current.planId && !hasOwn(patch, 'progressId')) {
+            next.progressId = null;
+          }
+          // Only the account-wide fields need sending; the progress hint stays on the device.
+          if (next.enabled !== current.enabled || next.planId !== current.planId) {
+            next.revision = current.revision + 1;
+          }
+          return { focusedMode: { ...state.focusedMode, [userId]: next } };
+        }),
+      applyRemoteFocusedMode: (userId, remote) =>
+        set((state) => {
+          const current = state.focusedMode[userId] ?? DEFAULT_FOCUSED_MODE_SETTINGS;
+          if (current.revision !== current.syncedRevision) return state;
+          if (current.enabled === remote.enabled && current.planId === remote.planId) return state;
+          return {
+            focusedMode: {
+              ...state.focusedMode,
+              [userId]: {
+                ...current,
+                enabled: remote.enabled,
+                planId: remote.planId,
+                progressId: remote.planId === current.planId ? current.progressId : null,
+              },
+            },
+          };
+        }),
+      markFocusedModeSynced: (userId, revision) =>
+        set((state) => {
+          const current = state.focusedMode[userId];
+          if (!current || current.syncedRevision >= revision) return state;
+          return {
+            focusedMode: {
+              ...state.focusedMode,
+              [userId]: { ...current, syncedRevision: Math.min(revision, current.revision) },
+            },
+          };
+        }),
 
       pendingInviteSetup: DEFAULT_PERSISTED_STATE.pendingInviteSetup,
       setPendingInviteSetup: (pendingInviteSetup) => set({ pendingInviteSetup }),

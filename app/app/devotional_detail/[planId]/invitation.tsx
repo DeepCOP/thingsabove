@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/src/components/LoadingSpinner';
+import { useFocusedModeNavigation } from '@/src/hooks/useFocusedMode';
 import { useAcceptPlanInvite, useDeclinePlanInvite } from '@/src/hooks/useInviteFriends';
 import { usePlanGroupInvitation, usePlanGroupInvitationMembers } from '@/src/hooks/usePlanGroup';
 import { useMyPlanProgressPlans } from '@/src/hooks/usePlanProgress';
@@ -27,6 +28,7 @@ export default function PlanInvitation() {
   const acceptMutation = useAcceptPlanInvite(groupId, planId, session?.user?.id);
   const declineMutation = useDeclinePlanInvite(groupId, session?.user?.id);
   const myPlanProgressPlansQuery = useMyPlanProgressPlans(session?.user?.id);
+  const { openFocusedPlan } = useFocusedModeNavigation();
 
   const pendingInviteSetup = useAppStore((state) =>
     state.pendingInviteSetup?.groupId === groupId ? state.pendingInviteSetup : null,
@@ -45,7 +47,8 @@ export default function PlanInvitation() {
   const existingProgress = myPlanProgressPlansQuery.data?.find(
     (progress) => progress.group_id === groupId && progress.plan_id === planId,
   );
-  const applyInviteSetup = (progressId: string) => {
+  /** Applies the link's options; returns whether the link asks for focused mode. */
+  const applyInviteSetup = () => {
     const userId = session?.user?.id;
     const { pendingInviteSetup: setup, ...store } = useAppStore.getState();
 
@@ -59,17 +62,8 @@ export default function PlanInvitation() {
       });
     }
 
-    if (setup.planOnly) {
-      store.enterPlanOnly({ userId, progressId, planId, groupId });
-    }
-
     store.clearPendingInviteSetup();
-    return setup.planOnly;
-  };
-
-  const openAsPlanOnlyHome = (progressId: string) => {
-    if (router.canDismiss()) router.dismissAll();
-    router.replace({ pathname: '/app/plan_progress/[progressId]', params: { progressId } });
+    return setup.focusedMode;
   };
 
   const handleLeaveInvitation = () => {
@@ -157,7 +151,7 @@ export default function PlanInvitation() {
         isAccepting={acceptMutation.isPending}
         isDeclining={declineMutation.isPending}
         isContinuing={myPlanProgressPlansQuery.isLoading}
-        opensInPlanOnlyView={!!pendingInviteSetup?.planOnly}
+        opensInFocusedMode={!!pendingInviteSetup?.focusedMode}
         inviteBibleVersionLabel={inviteVersionLabel}
         onAccept={() => {
           if (isGuest) {
@@ -179,8 +173,8 @@ export default function PlanInvitation() {
             {
               onSuccess: (progress) => {
                 if (!progress) return;
-                if (applyInviteSetup(progress.id)) {
-                  openAsPlanOnlyHome(progress.id);
+                if (applyInviteSetup()) {
+                  openFocusedPlan(planId, progress.id);
                   return;
                 }
 
@@ -195,8 +189,8 @@ export default function PlanInvitation() {
         onContinue={
           existingProgress?.progress_id
             ? () => {
-                if (applyInviteSetup(existingProgress.progress_id)) {
-                  openAsPlanOnlyHome(existingProgress.progress_id);
+                if (applyInviteSetup()) {
+                  openFocusedPlan(planId, existingProgress.progress_id);
                   return;
                 }
 

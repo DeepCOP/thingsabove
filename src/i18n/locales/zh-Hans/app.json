@@ -220,7 +220,17 @@
   "reactWith": "用 {{emoji}} 回应",
   "removeReaction": "取消 {{emoji}} 回应",
   "bibleVersion": "圣经译本",
-  "appView": "视图",
-  "planOnlyView": "仅计划视图",
-  "planOnlyViewHint": "只显示你受邀加入的计划。关闭后切换到完整应用。"
+  "appExperience": "应用体验",
+  "focusedMode": "专注模式",
+  "focusedModeHint": "只显示你选择的读经计划。",
+  "focusedReadingPlan": "专注的读经计划",
+  "chooseFocusedPlan": "选择计划",
+  "noPlansToFocus": "开始一个读经计划后即可在此选择。",
+  "planCompleted": "已完成",
+  "inviteVersionDownloadTitle": "下载 {{version}}？",
+  "inviteVersionDownloadMessage": "此计划邀请使用 {{label}} 圣经。下载将占用 {{size}} 的流量和存储空间。",
+  "inviteVersionDownloadMessageNoSize": "此计划邀请使用 {{label}} 圣经。需要将其下载到你的手机。",
+  "inviteVersionDownloadFailedTitle": "无法下载 {{version}}",
+  "inviteVersionDownloadFailedMessage": "请检查网络连接后重试。你也可以稍后在圣经译本中下载。",
+  "notNow": "以后再说"
 }

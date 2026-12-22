@@ -220,7 +220,17 @@
   "reactWith": "Toa hisia kwa {{emoji}}",
   "removeReaction": "Ondoa hisia ya {{emoji}}",
   "bibleVersion": "Toleo la Biblia",
-  "appView": "Mwonekano",
-  "planOnlyView": "Mwonekano wa mpango pekee",
-  "planOnlyViewHint": "Onyesha mpango uliyoalikwa pekee. Zima ili kubadili kwenda programu kamili."
+  "appExperience": "Matumizi ya programu",
+  "focusedMode": "Hali ya Kuzingatia",
+  "focusedModeHint": "Onyesha mpango wako wa kusoma uliouchagua pekee.",
+  "focusedReadingPlan": "Mpango wa kusoma unaozingatiwa",
+  "chooseFocusedPlan": "Chagua mpango",
+  "noPlansToFocus": "Anza mpango wa kusoma ili uuchague hapa.",
+  "planCompleted": "Umekamilika",
+  "inviteVersionDownloadTitle": "Pakua {{version}}?",
+  "inviteVersionDownloadMessage": "Mwaliko huu wa mpango unatumia Biblia ya {{label}}. Kuipakua kunatumia {{size}} ya data na hifadhi.",
+  "inviteVersionDownloadMessageNoSize": "Mwaliko huu wa mpango unatumia Biblia ya {{label}}. Inahitaji kupakuliwa kwenye simu yako.",
+  "inviteVersionDownloadFailedTitle": "Imeshindwa kupakua {{version}}",
+  "inviteVersionDownloadFailedMessage": "Angalia muunganisho wako kisha ujaribu tena. Unaweza pia kuipakua baadaye kutoka Matoleo ya Biblia.",
+  "notNow": "Si sasa"
 }

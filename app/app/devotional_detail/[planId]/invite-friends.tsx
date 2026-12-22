@@ -9,7 +9,7 @@ import { useFriends } from '@/src/hooks/useFriends';
 import { useInviteFriends } from '@/src/hooks/useInviteFriends';
 import { usePlanGroupMembers } from '@/src/hooks/usePlanGroup';
 import { useProfile } from '@/src/hooks/useProfile';
-import { EMPTY_INVITE_LINK_SETUP, type InviteLinkSetup } from '@/src/lib/planOnlyMode';
+import { EMPTY_INVITE_LINK_SETUP, type InviteLinkSetup } from '@/src/lib/focusedMode';
 import { buildPlanInvitationMessage } from '@/src/lib/planShare';
 import InviteFriendsScreen from '@/src/screens/InviteFriendsScreen';
 import { useAuth } from '@/src/state/AuthContext';

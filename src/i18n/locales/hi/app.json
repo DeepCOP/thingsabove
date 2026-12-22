@@ -220,7 +220,17 @@
   "reactWith": "{{emoji}} से प्रतिक्रिया दें",
   "removeReaction": "{{emoji}} प्रतिक्रिया हटाएँ",
   "bibleVersion": "बाइबल संस्करण",
-  "appView": "दृश्य",
-  "planOnlyView": "केवल योजना दृश्य",
-  "planOnlyViewHint": "केवल वह योजना दिखाएँ जिसमें आपको आमंत्रित किया गया है। पूरे ऐप पर जाने के लिए इसे बंद करें।"
+  "appExperience": "ऐप अनुभव",
+  "focusedMode": "फ़ोकस मोड",
+  "focusedModeHint": "केवल आपकी चुनी हुई पठन योजना दिखाएँ।",
+  "focusedReadingPlan": "फ़ोकस पठन योजना",
+  "chooseFocusedPlan": "योजना चुनें",
+  "noPlansToFocus": "यहाँ चुनने के लिए कोई पठन योजना शुरू करें।",
+  "planCompleted": "पूरी हुई",
+  "inviteVersionDownloadTitle": "{{version}} डाउनलोड करें?",
+  "inviteVersionDownloadMessage": "यह योजना आमंत्रण {{label}} बाइबल का उपयोग करता है। इसे डाउनलोड करने में {{size}} डेटा और स्टोरेज लगेगा।",
+  "inviteVersionDownloadMessageNoSize": "यह योजना आमंत्रण {{label}} बाइबल का उपयोग करता है। इसे आपके फ़ोन पर डाउनलोड करना होगा।",
+  "inviteVersionDownloadFailedTitle": "{{version}} डाउनलोड नहीं हो सका",
+  "inviteVersionDownloadFailedMessage": "अपना कनेक्शन जाँचें और फिर से कोशिश करें। आप इसे बाद में बाइबल संस्करणों से भी डाउनलोड कर सकते हैं।",
+  "notNow": "अभी नहीं"
 }
