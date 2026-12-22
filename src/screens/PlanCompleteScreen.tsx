@@ -15,6 +15,8 @@ type Props = {
   onFindMorePlans: () => void;
   onShare: () => void;
   onRate: (rating: number) => void;
+  focusedMode?: boolean;
+  onBackToPlan?: () => void;
 };
 
 export default function PlanCompleteScreen({
@@ -28,6 +30,8 @@ export default function PlanCompleteScreen({
   onFindMorePlans,
   onShare,
   onRate,
+  focusedMode = false,
+  onBackToPlan,
 }: Props) {
   const { t } = useTranslation('plans');
   const colorScheme = useColorScheme();
@@ -102,18 +106,47 @@ export default function PlanCompleteScreen({
         </View>
       )}
 
-      <View className="px-4 mt-5">
-        <TouchableOpacity
-          onPress={onFindMorePlans}
-          className="bg-black dark:bg-white py-4 rounded-full">
-          <Text className="text-white dark:text-black text-center font-semibold">
-            {t('findMorePlans')}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {focusedMode ? (
+        <View className="px-4 mt-5">
+          <View className="items-center rounded-2xl border border-gray-200 px-5 py-6 dark:border-neutral-800">
+            <Ionicons name="checkmark-circle" size={40} color="#16a34a" accessible={false} />
+            <Text
+              accessibilityRole="header"
+              className="mt-3 text-center text-lg font-semibold text-gray-900 dark:text-white">
+              {plan?.title
+                ? t('focusedPlanCompleteTitle', { title: plan.title })
+                : t('planComplete')}
+            </Text>
+            <Text className="mt-2 text-center text-sm leading-6 text-gray-600 dark:text-gray-400">
+              {t('focusedPlanCompleteMessage')}
+            </Text>
+          </View>
 
-      {/* RELATED */}
-      <RelatedPlansSection plan={plan} />
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={onBackToPlan}
+            className="mt-5 bg-black dark:bg-white py-4 rounded-full">
+            <Text className="text-white dark:text-black text-center font-semibold">
+              {t('backToPlan')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <>
+          <View className="px-4 mt-5">
+            <TouchableOpacity
+              onPress={onFindMorePlans}
+              className="bg-black dark:bg-white py-4 rounded-full">
+              <Text className="text-white dark:text-black text-center font-semibold">
+                {t('findMorePlans')}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* RELATED */}
+          <RelatedPlansSection plan={plan} />
+        </>
+      )}
     </View>
   );
 }

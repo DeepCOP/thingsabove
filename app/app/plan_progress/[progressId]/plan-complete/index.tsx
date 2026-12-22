@@ -55,12 +55,13 @@ export default function PlanComplete() {
         }
         if (homeProgressId) router.replace(getFocusedHomeHref(homeProgressId));
       }}
+      focusedMode={!!homeProgressId}
+      onBackToPlan={() => {
+        // The finished plan is usually right behind this screen.
+        if (router.canGoBack()) router.back();
+        else if (homeProgressId) router.replace(getFocusedHomeHref(homeProgressId));
+      }}
       onFindMorePlans={() => {
-        if (homeProgressId) {
-          router.replace(getFocusedHomeHref(homeProgressId));
-          return;
-        }
-
         router.replace({
           pathname: '/app/(tabs)/PlansTab',
           params: { section: 'find-plans' },
