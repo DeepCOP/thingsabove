@@ -6,7 +6,11 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 
-export default function FocusedModeSettings() {
+type Props = {
+  progressId: string;
+};
+
+export default function FocusedModeSettings({ progressId }: Props) {
   const { t } = useTranslation('app');
   const router = useRouter();
   const { versionLabel } = useBible();
@@ -16,7 +20,7 @@ export default function FocusedModeSettings() {
     <ScrollView
       className="flex-1 bg-white px-4 pt-6 dark:bg-black"
       contentContainerStyle={{ paddingBottom: 48 }}>
-      <FocusedModeSection />
+      <FocusedModeSection progressId={progressId} />
 
       <LanguageSelector />
 

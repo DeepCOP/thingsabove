@@ -74,12 +74,17 @@ export function useFocusedModeNavigation() {
     [router, updateFocusedMode, userId],
   );
 
-  const openFullApp = useCallback(() => {
-    if (!userId) return;
-    updateFocusedMode(userId, { enabled: false });
-    if (router.canDismiss()) router.dismissAll();
-    router.replace('/app/(tabs)/PlansTab');
-  }, [router, updateFocusedMode, userId]);
+  /** Turns focused mode off. With `stayOnProgressId`, that plan stays open above the Plans tab. */
+  const openFullApp = useCallback(
+    (stayOnProgressId?: string) => {
+      if (!userId) return;
+      updateFocusedMode(userId, { enabled: false });
+      if (router.canDismiss()) router.dismissAll();
+      router.replace('/app/(tabs)/PlansTab');
+      if (stayOnProgressId) router.push(getFocusedHomeHref(stayOnProgressId));
+    },
+    [router, updateFocusedMode, userId],
+  );
 
   return { openFocusedPlan, openFullApp };
 }

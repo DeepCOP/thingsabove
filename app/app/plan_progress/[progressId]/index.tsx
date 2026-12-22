@@ -328,7 +328,7 @@ export default function PlanProgress() {
           <TouchableOpacity
             accessibilityRole="button"
             className="mt-5 rounded-full bg-black px-5 py-3 dark:bg-white"
-            onPress={openFullApp}>
+            onPress={() => openFullApp()}>
             <Text className="font-semibold text-white dark:text-black">{t('switchToFullApp')}</Text>
           </TouchableOpacity>
         ) : null}
@@ -468,23 +468,25 @@ export default function PlanProgress() {
               </TouchableOpacity>
             )}
 
-            {isFocusedHome ? (
-              <TouchableOpacity
-                onPress={() => {
-                  setMenuVisible(false);
-                  router.push('/app/settings');
-                }}
-                className="flex-row items-center px-4 py-3">
-                <Ionicons
-                  name="settings-outline"
-                  size={22}
-                  color={colorScheme === 'dark' ? '#fff' : '#000'}
-                />
-                <Text className="ml-3 text-base font-semibold text-black dark:text-white">
-                  {t('settings', { ns: 'app' })}
-                </Text>
-              </TouchableOpacity>
-            ) : null}
+            {/* Opens the reduced Settings for this plan, where focused mode is turned on or off. */}
+            <TouchableOpacity
+              onPress={() => {
+                setMenuVisible(false);
+                router.push({
+                  pathname: '/app/settings',
+                  params: { progressId: progressIdParam as string },
+                });
+              }}
+              className="flex-row items-center px-4 py-3">
+              <Ionicons
+                name="settings-outline"
+                size={22}
+                color={colorScheme === 'dark' ? '#fff' : '#000'}
+              />
+              <Text className="ml-3 text-base font-semibold text-black dark:text-white">
+                {t('settings', { ns: 'app' })}
+              </Text>
+            </TouchableOpacity>
 
             {/* Stopping the plan would leave focused mode with nothing to show. */}
             {!isFocusedHome ? (
