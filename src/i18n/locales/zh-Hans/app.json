@@ -219,7 +219,6 @@
   "addReaction": "添加回应",
   "reactWith": "用 {{emoji}} 回应",
   "removeReaction": "取消 {{emoji}} 回应",
-  "bibleVersion": "圣经译本",
   "appExperience": "应用体验",
   "focusedMode": "专注模式",
   "focusedModeHint": "只显示你选择的读经计划。",

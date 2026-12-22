@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { deleteAccount } from '@/src/api/mutations';
 import LoadingSpinner from '@/src/components/LoadingSpinner';
 import LanguageSelector from '@/src/components/LanguageSelector';
+import AppVersionRows from '@/src/components/AppVersionRows';
 import FocusedModeSettings from '@/src/components/FocusedModeSettings';
 import { useNotificationSettings } from '@/src/hooks/useNotificationSetting';
 import { useFocusedMode } from '@/src/hooks/useFocusedMode';
@@ -10,8 +11,6 @@ import { openStoreReviewPage } from '@/src/lib/storeReview';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/src/state/AuthContext';
 import { useAppStore } from '@/src/state/useAppStore';
-import * as Application from 'expo-application';
-import Constants from 'expo-constants';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
@@ -47,19 +46,6 @@ function NotificationSettingsScreen() {
   const { session } = useAuth();
   const { theme, setTheme } = useAppStore();
   const [deletingAccount, setDeletingAccount] = useState(false);
-  const appVersion =
-    Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? t('unknown');
-  const buildNumber =
-    Application.nativeBuildVersion ??
-    String(
-      Constants.expoConfig?.ios?.buildNumber ??
-        Constants.expoConfig?.android?.versionCode ??
-        t('unknown'),
-    );
-  // Commit of the running JS bundle (from the OTA update when one is applied).
-  const gitCommit = Constants.expoConfig?.extra?.gitCommit;
-  const revision = typeof gitCommit === 'string' ? gitCommit.slice(0, 7) : t('unknown');
-
   const handleToggleDailyEncouragement = async (nextValue: boolean) => {
     // Only when enabling
     if (nextValue) {
@@ -167,17 +153,7 @@ function NotificationSettingsScreen() {
       <View className="mt-8">
         <Text className="text-lg font-semibold dark:text-white mb-3">{t('about')}</Text>
 
-        <View className="flex-row items-center justify-between py-3 ">
-          <Text className="text-gray-500 dark:text-gray-400">{t('version')}</Text>
-          <Text className="dark:text-white">{`${appVersion} (${buildNumber})`}</Text>
-        </View>
-
-        <View className="flex-row items-center justify-between py-3 ">
-          <Text className="text-gray-500 dark:text-gray-400">{t('revision')}</Text>
-          <Text selectable className="dark:text-white">
-            {revision}
-          </Text>
-        </View>
+        <AppVersionRows />
 
         {Platform.OS !== 'web' ? (
           <TouchableOpacity

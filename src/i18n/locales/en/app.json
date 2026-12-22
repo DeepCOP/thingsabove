@@ -219,7 +219,6 @@
   "addReaction": "Add reaction",
   "reactWith": "React with {{emoji}}",
   "removeReaction": "Remove {{emoji}} reaction",
-  "bibleVersion": "Bible version",
   "appExperience": "App experience",
   "focusedMode": "Focused Mode",
   "focusedModeHint": "Show only your selected reading plan.",
