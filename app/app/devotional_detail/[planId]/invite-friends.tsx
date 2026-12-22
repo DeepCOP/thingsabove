@@ -212,7 +212,12 @@ export default function InviteFriends() {
       isSharing={isSharing}
       submitLabel={submitLabel}
       linkOptions={
-        <InviteLinkOptions value={linkSetup} onChange={setLinkSetup} disabled={isSharing} />
+        <InviteLinkOptions
+          value={linkSetup}
+          onChange={setLinkSetup}
+          planTitle={planQuery.data?.title}
+          disabled={isSharing}
+        />
       }
       onToggle={toggle}
       onSelectAll={() => setSelected(friends.map((f) => f.id))}

@@ -1,13 +1,12 @@
 import type { InviteLinkSetup } from '@/src/lib/focusedMode';
 import { useBible } from '@/src/state/BibleContext';
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   FlatList,
   Modal,
   Pressable,
-  Switch,
   Text,
   TouchableOpacity,
   useColorScheme,
@@ -19,73 +18,158 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 type Props = {
   value: InviteLinkSetup;
   onChange: (next: InviteLinkSetup) => void;
+  planTitle?: string | null;
   disabled?: boolean;
 };
 
-type VersionOption = { id: string | null; shortLabel: string; label?: string };
+type VersionOption = { id: string; label: string };
 
-export default function InviteLinkOptions({ value, onChange, disabled = false }: Props) {
+const FEATURED_VERSION_CODES = ['NIV', 'KJV'];
+
+const versionOptionLabel = (version: { label?: string; shortLabel: string }) =>
+  version.label && version.label !== version.shortLabel
+    ? `${version.label} (${version.shortLabel})`
+    : version.shortLabel;
+
+export default function InviteLinkOptions({ value, onChange, planTitle, disabled = false }: Props) {
   const { t } = useTranslation('plans');
   const dark = useColorScheme() === 'dark';
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { versions } = useBible();
+  const { versions, preferencesReady } = useBible();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const checkedColor = dark ? '#ffffff' : '#111827';
+  const uncheckedColor = dark ? '#6b7280' : '#9ca3af';
   const iconColor = dark ? '#d1d5db' : '#4b5563';
-  const selectedVersion = versions.find((version) => version.id === value.versionId);
-  const selectedVersionLabel = value.versionId
-    ? (selectedVersion?.shortLabel ?? value.versionId)
-    : t('inviteVersionNotSet');
-  const options: VersionOption[] = [
-    { id: null, shortLabel: t('inviteVersionNone') },
-    ...[...versions]
-      .sort((a, b) => a.shortLabel.localeCompare(b.shortLabel))
-      .map((version) => ({ id: version.id, shortLabel: version.shortLabel, label: version.label })),
-  ];
+
+  const libraryVersions = versions.filter((version) => version.isAdded);
+  const featured: VersionOption[] = FEATURED_VERSION_CODES.flatMap((code) => {
+    const version =
+      libraryVersions.find((entry) => entry.id.toUpperCase() === code) ??
+      libraryVersions.find((entry) => entry.shortLabel.toUpperCase() === code);
+    return version ? [{ id: version.id, label: versionOptionLabel(version) }] : [];
+  });
+  const others: VersionOption[] = libraryVersions
+    .filter((version) => !featured.some((option) => option.id === version.id))
+    .sort((a, b) => a.shortLabel.localeCompare(b.shortLabel))
+    .map((version) => ({ id: version.id, label: versionOptionLabel(version) }));
+
+  // A version removed from the library can no longer be offered in the link.
+  const versionInLibrary =
+    !value.versionId || libraryVersions.some((version) => version.id === value.versionId);
+  useEffect(() => {
+    if (preferencesReady && !versionInLibrary) onChange({ ...value, versionId: null });
+  }, [preferencesReady, versionInLibrary, onChange, value]);
+
+  const selectedId = versionInLibrary ? value.versionId : null;
+  const selectedOther = others.find((option) => option.id === selectedId);
   const closePicker = () => setPickerOpen(false);
+  const select = (versionId: string | null) => onChange({ ...value, versionId });
+
+  const renderRadio = ({
+    key,
+    label,
+    selected,
+    detail,
+    onPress,
+    opensList = false,
+  }: {
+    key: string;
+    label: string;
+    selected: boolean;
+    detail?: string;
+    onPress: () => void;
+    opensList?: boolean;
+  }) => (
+    <TouchableOpacity
+      key={key}
+      accessibilityRole={opensList ? 'button' : 'radio'}
+      accessibilityLabel={detail ? `${label}, ${detail}` : label}
+      accessibilityState={opensList ? { selected, disabled } : { checked: selected, disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      className="min-h-12 flex-row items-center py-2">
+      <Ionicons
+        name={selected ? 'radio-button-on' : 'radio-button-off'}
+        size={26}
+        color={selected ? checkedColor : uncheckedColor}
+        accessible={false}
+      />
+      <View className="ml-3 flex-1">
+        <Text className="text-base text-gray-900 dark:text-white">{label}</Text>
+        {detail ? (
+          <Text className="mt-0.5 text-sm text-gray-600 dark:text-gray-400">{detail}</Text>
+        ) : null}
+      </View>
+      {opensList ? (
+        <Ionicons name="chevron-forward" size={18} color={iconColor} accessible={false} />
+      ) : null}
+    </TouchableOpacity>
+  );
 
   return (
     <View className="mt-4 rounded-2xl border border-gray-200 p-4 dark:border-neutral-800">
-      <Text className="text-base font-semibold text-gray-900 dark:text-white">
+      <Text
+        accessibilityRole="header"
+        className="text-lg font-semibold text-gray-900 dark:text-white">
         {t('inviteLinkOptions')}
       </Text>
+      {planTitle ? (
+        <Text className="mt-1 text-sm text-gray-600 dark:text-gray-400">{planTitle}</Text>
+      ) : null}
 
-      <View className="mt-3 flex-row items-center">
-        <View className="flex-1 pr-4">
-          <Text className="font-semibold text-gray-900 dark:text-white">{t('focusedMode')}</Text>
-          <Text className="mt-1 text-xs leading-5 text-gray-600 dark:text-gray-400">
-            {t('focusedModeLinkHint')}
-          </Text>
-        </View>
-        <Switch
-          accessibilityLabel={t('focusedMode')}
-          disabled={disabled}
-          value={value.focusedMode}
-          onValueChange={(focusedMode) => onChange({ ...value, focusedMode })}
-        />
-      </View>
+      <View className="my-4 h-px bg-gray-200 dark:bg-neutral-800" />
 
       <TouchableOpacity
-        accessibilityRole="button"
-        accessibilityLabel={t('inviteBibleVersion')}
-        accessibilityValue={{ text: selectedVersionLabel }}
-        accessibilityState={{ disabled, expanded: pickerOpen }}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: value.focusedMode, disabled }}
+        accessibilityHint={t('focusedModeParticipantsHint')}
         disabled={disabled}
-        onPress={() => setPickerOpen(true)}
-        className="mt-4 min-h-12 flex-row items-center">
-        <View className="flex-1 pr-4">
-          <Text className="font-semibold text-gray-900 dark:text-white">
-            {t('inviteBibleVersion')}
-          </Text>
-          <Text className="mt-1 text-xs leading-5 text-gray-600 dark:text-gray-400">
-            {t('inviteBibleVersionHint')}
-          </Text>
-        </View>
-        <Text className="mr-2 font-semibold text-gray-900 dark:text-white">
-          {selectedVersionLabel}
+        onPress={() => onChange({ ...value, focusedMode: !value.focusedMode })}
+        className="min-h-11 flex-row items-center">
+        <Ionicons
+          name={value.focusedMode ? 'checkmark-circle' : 'ellipse-outline'}
+          size={28}
+          color={value.focusedMode ? checkedColor : uncheckedColor}
+          accessible={false}
+        />
+        <Text className="ml-3 flex-1 text-base text-gray-900 dark:text-white">
+          {t('enableFocusedModeForParticipants')}
         </Text>
-        <Ionicons name="chevron-forward" size={18} color={iconColor} accessible={false} />
       </TouchableOpacity>
+      <Text className="mt-2 text-sm leading-5 text-gray-600 dark:text-gray-400">
+        {t('focusedModeParticipantsHint')}
+      </Text>
+
+      <Text className="mt-4 text-sm font-semibold text-gray-600 dark:text-gray-400">
+        {t('invitePreferredBibleVersion')}
+      </Text>
+      <View accessibilityRole="radiogroup" accessibilityLabel={t('invitePreferredBibleVersion')}>
+        {renderRadio({
+          key: 'keep',
+          label: t('inviteKeepMemberVersion'),
+          selected: selectedId === null,
+          onPress: () => select(null),
+        })}
+        {featured.map((option) =>
+          renderRadio({
+            key: option.id,
+            label: option.label,
+            selected: selectedId === option.id,
+            onPress: () => select(option.id),
+          }),
+        )}
+        {others.length > 0
+          ? renderRadio({
+              key: 'other',
+              label: t('inviteOtherVersion'),
+              selected: !!selectedOther,
+              detail: selectedOther?.label,
+              onPress: () => setPickerOpen(true),
+              opensList: true,
+            })
+          : null}
+      </View>
 
       <Modal visible={pickerOpen} transparent animationType="fade" onRequestClose={closePicker}>
         <View
@@ -106,7 +190,7 @@ export default function InviteLinkOptions({ value, onChange, disabled = false }:
               <Text
                 accessibilityRole="header"
                 className="mr-3 flex-1 text-lg font-semibold text-gray-900 dark:text-white">
-                {t('inviteBibleVersion')}
+                {t('inviteOtherVersionsTitle')}
               </Text>
               <TouchableOpacity
                 accessibilityRole="button"
@@ -117,53 +201,22 @@ export default function InviteLinkOptions({ value, onChange, disabled = false }:
               </TouchableOpacity>
             </View>
             <FlatList
-              data={options}
-              keyExtractor={(option) => option.id ?? 'none'}
+              data={others}
+              keyExtractor={(option) => option.id}
               style={{ flexGrow: 0 }}
-              contentContainerStyle={{ padding: 8 }}
+              contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 8 }}
               accessibilityRole="radiogroup"
-              renderItem={({ item }) => {
-                const selected = item.id === value.versionId;
-                return (
-                  <TouchableOpacity
-                    accessibilityRole="radio"
-                    accessibilityLabel={
-                      item.label ? `${item.shortLabel}, ${item.label}` : item.shortLabel
-                    }
-                    accessibilityState={{ checked: selected }}
-                    onPress={() => {
-                      onChange({ ...value, versionId: item.id });
-                      closePicker();
-                    }}
-                    className={`min-h-12 flex-row items-center rounded-xl px-3 py-3 ${
-                      selected ? 'bg-blue-50 dark:bg-blue-950' : ''
-                    }`}>
-                    <View className="mr-3 flex-1">
-                      <Text
-                        className={`text-base ${
-                          selected
-                            ? 'font-semibold text-blue-700 dark:text-blue-300'
-                            : 'text-gray-900 dark:text-white'
-                        }`}>
-                        {item.shortLabel}
-                      </Text>
-                      {item.label ? (
-                        <Text className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                          {item.label}
-                        </Text>
-                      ) : null}
-                    </View>
-                    {selected ? (
-                      <Ionicons
-                        name="checkmark"
-                        size={22}
-                        color={dark ? '#93c5fd' : '#1d4ed8'}
-                        accessible={false}
-                      />
-                    ) : null}
-                  </TouchableOpacity>
-                );
-              }}
+              renderItem={({ item }) =>
+                renderRadio({
+                  key: item.id,
+                  label: item.label,
+                  selected: selectedId === item.id,
+                  onPress: () => {
+                    select(item.id);
+                    closePicker();
+                  },
+                })
+              }
             />
           </View>
         </View>
