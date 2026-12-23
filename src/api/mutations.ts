@@ -3,6 +3,7 @@ import { getCurrentDeviceExpoPushToken } from '../lib/pushToken';
 import { supabase } from '../lib/supabaseClient';
 import {
   DayItemType,
+  PlanGroupRole,
   PlanProgress,
   ProfileLocation,
   SignUpAboutDetailsInput,
@@ -239,6 +240,24 @@ export const inviteFriendsToPlanGroup = async ({
   const { error } = await supabase.rpc('add_user_to_existing_plan_group', {
     p_group_id: groupId,
     p_friends_ids: userIds,
+  });
+
+  if (error) throw error;
+};
+
+export const setPlanGroupMemberRole = async ({
+  groupId,
+  userId,
+  role,
+}: {
+  groupId: string;
+  userId: string;
+  role: PlanGroupRole;
+}) => {
+  const { error } = await supabase.rpc('set_group_member_role', {
+    p_group_id: groupId,
+    p_user_id: userId,
+    p_role: role,
   });
 
   if (error) throw error;

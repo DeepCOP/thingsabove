@@ -210,5 +210,11 @@
   "reportVerse": "Nasihatilah seorang akan yang lain dan saling membangunlah kamu.",
   "reportVerseReference": "1 Tesalonika 5:11",
   "reportGeneratedBy": "Dibuat oleh Things Above · {{date}}",
-  "reportOwnerOnly": "Hanya pembuat grup yang dapat melihat wawasan ini."
+  "reportOwnerOnly": "Hanya pemilik grup yang dapat melihat wawasan ini.",
+  "groupOwner": "Pemilik",
+  "makeGroupOwner": "Jadikan pemilik",
+  "removeGroupOwner": "Hapus sebagai pemilik",
+  "stepDownAsGroupOwner": "Mundur sebagai pemilik",
+  "manageGroupMember": "Kelola anggota",
+  "groupRoleUpdateFailed": "Tidak dapat memperbarui peran anggota ini. Silakan coba lagi."
 }

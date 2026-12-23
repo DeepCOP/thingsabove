@@ -1,8 +1,9 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTranslation } from 'react-i18next';
 import { ProgressBar } from '@/src/components/ProgressBar';
 import ProfileIdentityRow from '@/src/components/ProfileIdentityRow';
 import { PlanGroupMember, PlanProgress } from '@/src/types/types';
-import { FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Props = {
@@ -12,6 +13,10 @@ type Props = {
   refreshing: boolean;
   onRefresh: () => void;
   onInvite: () => void;
+  canManageRoles?: boolean;
+  ownerCount?: number;
+  roleUpdatePending?: boolean;
+  onManageMember?: (member: PlanGroupMember) => void;
 };
 
 export default function ParticipantsScreen({
@@ -21,9 +26,14 @@ export default function ParticipantsScreen({
   refreshing,
   onRefresh,
   onInvite,
+  canManageRoles = false,
+  ownerCount = 0,
+  roleUpdatePending = false,
+  onManageMember,
 }: Props) {
   const { t } = useTranslation('plans');
   const insets = useSafeAreaInsets();
+  const colorScheme = useColorScheme();
 
   return (
     <View className="flex-1 bg-white dark:bg-black px-4" style={{ paddingBottom: insets.bottom }}>
@@ -37,6 +47,9 @@ export default function ParticipantsScreen({
 
           const completed = progress?.completed_days?.length || 0;
           const percentage = (completed / Math.max(totalDays, 1)) * 100;
+          const isOwner = item.role === 'owner';
+          // The last owner can't be demoted, so there's nothing to offer.
+          const canManage = canManageRoles && !!onManageMember && (!isOwner || ownerCount > 1);
 
           return (
             <View className="mb-3 rounded-xl bg-gray-100 p-3 dark:bg-neutral-900">
@@ -52,7 +65,30 @@ export default function ParticipantsScreen({
                   uri={item.profiles.avatar_url}
                   userId={item.user_id}
                 />
+                {isOwner && (
+                  <View className="mr-2 rounded-full bg-black px-2 py-0.5 dark:bg-white">
+                    <Text className="text-xs font-semibold text-white dark:text-black">
+                      {t('groupOwner')}
+                    </Text>
+                  </View>
+                )}
                 <Text className="font-semibold text-green-600">{percentage.toFixed(2)}%</Text>
+                {canManage && (
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={t('manageGroupMember')}
+                    disabled={roleUpdatePending}
+                    onPress={() => onManageMember?.(item)}
+                    className={`ml-2 h-8 w-8 items-center justify-center ${
+                      roleUpdatePending ? 'opacity-50' : ''
+                    }`}>
+                    <Ionicons
+                      name="ellipsis-horizontal"
+                      size={20}
+                      color={colorScheme === 'dark' ? '#fff' : '#111'}
+                    />
+                  </TouchableOpacity>
+                )}
               </View>
 
               {progress && <ProgressBar percentage={percentage} />}

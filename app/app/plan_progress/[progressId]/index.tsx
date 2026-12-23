@@ -25,7 +25,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import LoadingSpinner from '@/src/components/LoadingSpinner';
-import { usePlanGroup, usePlanGroupMembers } from '@/src/hooks/usePlanGroup';
+import { isPlanGroupOwner, usePlanGroupMembers } from '@/src/hooks/usePlanGroup';
 import PlanProgressScreen from '@/src/screens/PlanProgressScreen';
 import { DayItemsProgress, DayItemType } from '@/src/types/types';
 import {
@@ -59,9 +59,8 @@ export default function PlanProgress() {
     session?.user?.id as string,
   );
   const planGroupMembersQuery = usePlanGroupMembers(planProgressQuery.data?.group_id as string);
-  const planGroupQuery = usePlanGroup(planProgressQuery.data?.group_id ?? '');
   const planProgress = planProgressQuery.data;
-  const isGroupOwner = !!session?.user?.id && planGroupQuery.data?.created_by === session.user.id;
+  const isGroupOwner = isPlanGroupOwner(planGroupMembersQuery.data, session?.user?.id);
   const days = daysQuery.data;
   const groupMemberIds = useMemo(
     () => planGroupMembersQuery.data?.map((member) => member.user_id).filter(Boolean) ?? [],

@@ -728,6 +728,7 @@ export type Database = {
           group_id: string;
           id: string;
           joined_at: string | null;
+          role: string;
           status: string | null;
           user_id: string;
         };
@@ -735,6 +736,7 @@ export type Database = {
           group_id: string;
           id?: string;
           joined_at?: string | null;
+          role?: string;
           status?: string | null;
           user_id: string;
         };
@@ -742,6 +744,7 @@ export type Database = {
           group_id?: string;
           id?: string;
           joined_at?: string | null;
+          role?: string;
           status?: string | null;
           user_id?: string;
         };
@@ -780,7 +783,7 @@ export type Database = {
         Row: {
           completed_days: number | null;
           created_at: string | null;
-          created_by: string;
+          created_by: string | null;
           id: string;
           invite_code: string;
           max_members: number | null;
@@ -790,7 +793,7 @@ export type Database = {
         Insert: {
           completed_days?: number | null;
           created_at?: string | null;
-          created_by: string;
+          created_by?: string | null;
           id?: string;
           invite_code: string;
           max_members?: number | null;
@@ -800,7 +803,7 @@ export type Database = {
         Update: {
           completed_days?: number | null;
           created_at?: string | null;
-          created_by?: string;
+          created_by?: string | null;
           id?: string;
           invite_code?: string;
           max_members?: number | null;
@@ -2317,6 +2320,7 @@ export type Database = {
           joined_at: string;
           last_name: string;
           profile_id: string;
+          role: string;
           status: string;
           user_id: string;
         }[];
@@ -2503,6 +2507,7 @@ export type Database = {
         Returns: boolean;
       };
       is_group_member: { Args: { p_group_id: string }; Returns: boolean };
+      is_group_owner: { Args: { p_group_id: string }; Returns: boolean };
       jsonb_has_nonempty_text_array: {
         Args: { p_value: Json };
         Returns: boolean;
@@ -2651,6 +2656,10 @@ export type Database = {
       };
       send_friend_request: {
         Args: { p_receiver_id: string };
+        Returns: undefined;
+      };
+      set_group_member_role: {
+        Args: { p_group_id: string; p_role: string; p_user_id: string };
         Returns: undefined;
       };
       show_limit: { Args: never; Returns: number };

@@ -210,5 +210,11 @@
   "reportVerse": "एक दूसरे को शान्ति दो, और एक दूसरे की उन्नति का कारण बनो।",
   "reportVerseReference": "1 थिस्सलुनीकियों 5:11",
   "reportGeneratedBy": "Things Above द्वारा बनाया गया · {{date}}",
-  "reportOwnerOnly": "केवल समूह बनाने वाला ही यह जानकारी देख सकता है।"
+  "reportOwnerOnly": "केवल समूह के स्वामी ही यह जानकारी देख सकते हैं।",
+  "groupOwner": "स्वामी",
+  "makeGroupOwner": "स्वामी बनाएं",
+  "removeGroupOwner": "स्वामी से हटाएं",
+  "stepDownAsGroupOwner": "स्वामी पद छोड़ें",
+  "manageGroupMember": "सदस्य प्रबंधित करें",
+  "groupRoleUpdateFailed": "इस सदस्य की भूमिका अपडेट नहीं हो सकी। कृपया फिर से कोशिश करें।"
 }

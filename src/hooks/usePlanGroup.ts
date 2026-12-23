@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../state/AuthContext';
 import { COMMUNITY_STALE_TIME } from '../lib/queryCache';
 import { cacheStaleTime } from '../lib/queryCachePolicy';
@@ -8,6 +8,29 @@ import {
   fetchPlanGroupInvitationMembers,
   fetchPlanGroupMembers,
 } from '../api/groupQueries';
+import { setPlanGroupMemberRole } from '../api/mutations';
+import type { PlanGroupMember, PlanGroupRole } from '../types/types';
+
+export function isPlanGroupOwner(members: PlanGroupMember[] | undefined, userId?: string | null) {
+  if (!members || !userId) return false;
+  return members.some((member) => member.user_id === userId && member.role === 'owner');
+}
+
+export function countPlanGroupOwners(members: PlanGroupMember[] | undefined) {
+  return members?.filter((member) => member.role === 'owner').length ?? 0;
+}
+
+export function useSetPlanGroupMemberRole(groupId: string) {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ userId, role }: { userId: string; role: PlanGroupRole }) =>
+      await setPlanGroupMemberRole({ groupId, userId, role }),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['plan_group_members', groupId] });
+    },
+  });
+}
 
 export function usePlanGroup(groupId: string) {
   const { session } = useAuth();

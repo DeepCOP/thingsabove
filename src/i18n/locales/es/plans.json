@@ -210,5 +210,11 @@
   "reportVerse": "Anímense unos a otros y edifíquense unos a otros.",
   "reportVerseReference": "1 Tesalonicenses 5:11",
   "reportGeneratedBy": "Generado por Things Above · {{date}}",
-  "reportOwnerOnly": "Solo el creador del grupo puede ver estas estadísticas."
+  "reportOwnerOnly": "Solo los propietarios del grupo pueden ver estas estadísticas.",
+  "groupOwner": "Propietario",
+  "makeGroupOwner": "Hacer propietario",
+  "removeGroupOwner": "Quitar como propietario",
+  "stepDownAsGroupOwner": "Dejar de ser propietario",
+  "manageGroupMember": "Gestionar miembro",
+  "groupRoleUpdateFailed": "No se pudo actualizar el rol de este miembro. Inténtalo de nuevo."
 }

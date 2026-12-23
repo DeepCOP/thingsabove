@@ -210,5 +210,11 @@
   "reportVerse": "Palakasin ninyo ang loob ng isa’t isa at magtulungan kayo.",
   "reportVerseReference": "1 Tesalonica 5:11",
   "reportGeneratedBy": "Ginawa ng Things Above · {{date}}",
-  "reportOwnerOnly": "Ang gumawa lang ng grupo ang makakakita ng mga insight na ito."
+  "reportOwnerOnly": "Ang mga may-ari lang ng grupo ang makakakita ng mga insight na ito.",
+  "groupOwner": "May-ari",
+  "makeGroupOwner": "Gawing may-ari",
+  "removeGroupOwner": "Alisin bilang may-ari",
+  "stepDownAsGroupOwner": "Bumaba bilang may-ari",
+  "manageGroupMember": "Pamahalaan ang miyembro",
+  "groupRoleUpdateFailed": "Hindi ma-update ang tungkulin ng miyembrong ito. Pakisubukan muli."
 }

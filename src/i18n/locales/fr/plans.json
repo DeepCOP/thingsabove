@@ -210,5 +210,11 @@
   "reportVerse": "Exhortez-vous réciproquement, et édifiez-vous les uns les autres.",
   "reportVerseReference": "1 Thessaloniciens 5:11",
   "reportGeneratedBy": "Généré par Things Above · {{date}}",
-  "reportOwnerOnly": "Seul le créateur du groupe peut voir ces statistiques."
+  "reportOwnerOnly": "Seuls les propriétaires du groupe peuvent voir ces statistiques.",
+  "groupOwner": "Propriétaire",
+  "makeGroupOwner": "Nommer propriétaire",
+  "removeGroupOwner": "Retirer le rôle de propriétaire",
+  "stepDownAsGroupOwner": "Renoncer au rôle de propriétaire",
+  "manageGroupMember": "Gérer le membre",
+  "groupRoleUpdateFailed": "Impossible de modifier le rôle de ce membre. Veuillez réessayer."
 }

@@ -210,5 +210,11 @@
   "reportVerse": "피차 권면하고 서로 덕을 세우라.",
   "reportVerseReference": "데살로니가전서 5:11",
   "reportGeneratedBy": "Things Above에서 생성 · {{date}}",
-  "reportOwnerOnly": "그룹을 만든 사람만 이 인사이트를 볼 수 있습니다."
+  "reportOwnerOnly": "그룹 소유자만 이 인사이트를 볼 수 있습니다.",
+  "groupOwner": "소유자",
+  "makeGroupOwner": "소유자로 지정",
+  "removeGroupOwner": "소유자 해제",
+  "stepDownAsGroupOwner": "소유자에서 물러나기",
+  "manageGroupMember": "멤버 관리",
+  "groupRoleUpdateFailed": "이 멤버의 역할을 변경하지 못했습니다. 다시 시도해 주세요."
 }

@@ -210,5 +210,11 @@
   "reportVerse": "Encorajem-se uns aos outros e edifiquem-se uns aos outros.",
   "reportVerseReference": "1 Tessalonicenses 5:11",
   "reportGeneratedBy": "Gerado por Things Above · {{date}}",
-  "reportOwnerOnly": "Somente o criador do grupo pode ver estas estatísticas."
+  "reportOwnerOnly": "Somente os proprietários do grupo podem ver estas estatísticas.",
+  "groupOwner": "Proprietário",
+  "makeGroupOwner": "Tornar proprietário",
+  "removeGroupOwner": "Remover como proprietário",
+  "stepDownAsGroupOwner": "Deixar de ser proprietário",
+  "manageGroupMember": "Gerenciar membro",
+  "groupRoleUpdateFailed": "Não foi possível atualizar a função deste membro. Tente novamente."
 }
