@@ -6,7 +6,7 @@ import { Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 
 import LoadingSpinner from '@/src/components/LoadingSpinner';
 import { useFetchDevotionalPlanById } from '@/src/hooks/useDevotionalPlans';
-import { usePlanGroup, usePlanGroupMembers } from '@/src/hooks/usePlanGroup';
+import { isPlanGroupOwner, usePlanGroup, usePlanGroupMembers } from '@/src/hooks/usePlanGroup';
 import {
   useDevotionalDays,
   useGroupPlanProgressList,
@@ -26,9 +26,15 @@ export default function GroupReport() {
   const planProgress = planProgressQuery.data;
   const planGroupQuery = usePlanGroup(planProgress?.group_id ?? '');
   const group = planGroupQuery.data;
-  const isOwner = !!group && !!userId && group.created_by === userId;
+  const membersQuery = usePlanGroupMembers(planProgress?.group_id ?? '');
+  const isOwner = isPlanGroupOwner(membersQuery.data, userId);
 
-  if (sessionLoading || planProgressQuery.isLoading || planGroupQuery.isLoading) {
+  if (
+    sessionLoading ||
+    planProgressQuery.isLoading ||
+    planGroupQuery.isLoading ||
+    membersQuery.isLoading
+  ) {
     return <LoadingSpinner style={{ marginTop: 30 }} />;
   }
 
@@ -51,7 +57,7 @@ export default function GroupReport() {
   );
 }
 
-/** Only mounted for the group owner, so the member queries never run for anyone else. */
+/** Only mounted for group owners, so the progress queries never run for anyone else. */
 function OwnerGroupReport({
   groupId,
   planId,

@@ -210,5 +210,11 @@
   "reportVerse": "Farijianeni na kujengana kila mtu na mwenzake.",
   "reportVerseReference": "1 Wathesalonike 5:11",
   "reportGeneratedBy": "Imetengenezwa na Things Above · {{date}}",
-  "reportOwnerOnly": "Ni muundaji wa kikundi pekee anayeweza kuona takwimu hizi."
+  "reportOwnerOnly": "Wamiliki wa kikundi pekee wanaoweza kuona takwimu hizi.",
+  "groupOwner": "Mmiliki",
+  "makeGroupOwner": "Fanya mmiliki",
+  "removeGroupOwner": "Ondoa kama mmiliki",
+  "stepDownAsGroupOwner": "Jiuzulu kama mmiliki",
+  "manageGroupMember": "Simamia mwanachama",
+  "groupRoleUpdateFailed": "Imeshindikana kubadilisha jukumu la mwanachama huyu. Tafadhali jaribu tena."
 }

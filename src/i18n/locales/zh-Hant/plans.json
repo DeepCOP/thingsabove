@@ -210,5 +210,11 @@
   "reportVerse": "你們該彼此勸慰，互相建立。",
   "reportVerseReference": "帖撒羅尼迦前書 5:11",
   "reportGeneratedBy": "由 Things Above 產生 · {{date}}",
-  "reportOwnerOnly": "只有小組建立者可以查看這些概況。"
+  "reportOwnerOnly": "只有小組擁有者可以查看這些概況。",
+  "groupOwner": "擁有者",
+  "makeGroupOwner": "設為擁有者",
+  "removeGroupOwner": "取消擁有者身分",
+  "stepDownAsGroupOwner": "放棄擁有者身分",
+  "manageGroupMember": "管理成員",
+  "groupRoleUpdateFailed": "無法更新該成員的角色，請再試一次。"
 }

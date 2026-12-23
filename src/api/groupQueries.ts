@@ -18,7 +18,7 @@ export const fetchPlanGroupByGroupId = async ({ groupId }: { groupId: string }) 
 
 export type PlanGroupInvitation = {
   id: string;
-  created_by: string;
+  created_by: string | null;
   start_date: string;
   plan_id: string;
   max_members: number | null;
@@ -139,6 +139,7 @@ export const fetchPlanGroupMembers = async ({ groupId }: { groupId: string }) =>
       ({
         id: member.id,
         status: member.status,
+        role: member.role === 'owner' ? 'owner' : 'member',
         joined_at: member.joined_at,
         user_id: member.user_id,
         profiles: {
