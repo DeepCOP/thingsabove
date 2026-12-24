@@ -138,9 +138,6 @@ export default function InviteFriends() {
 
       await Share.share({
         message: buildPlanInvitationMessage({
-          planId,
-          groupId: shareGroupId,
-          invitedBy: session?.user?.id,
           inviteCode,
           inviterName,
           planTitle: planQuery.data?.title,

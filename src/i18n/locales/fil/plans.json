@@ -231,5 +231,7 @@
   "inviteOpensInFocusedMode": "Ang plan na ito at ang Settings lang ang makikita mo. Puwede mong i-off ang Focused Mode sa Settings.",
   "inviteBibleVersionTitle": "Bersyon ng Bibliya: {{version}}",
   "inviteBibleVersionNotice": "Maaari mo itong palitan mamaya sa Settings.",
-  "switchToFullApp": "Lumipat sa buong app"
+  "switchToFullApp": "Lumipat sa buong app",
+  "focusedNoPlanTitle": "Walang planong kasalukuyang ginagawa",
+  "focusedNoPlanMessage": "Naka-on ang Focused Mode, pero walang planong maipapakita. Gusto mo bang bumalik sa buong app?"
 }

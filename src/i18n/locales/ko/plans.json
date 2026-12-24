@@ -231,5 +231,7 @@
   "inviteOpensInFocusedMode": "이 플랜과 설정만 표시됩니다. 설정에서 집중 모드를 끌 수 있습니다.",
   "inviteBibleVersionTitle": "성경 번역본: {{version}}",
   "inviteBibleVersionNotice": "나중에 설정에서 변경할 수 있습니다.",
-  "switchToFullApp": "전체 앱으로 전환"
+  "switchToFullApp": "전체 앱으로 전환",
+  "focusedNoPlanTitle": "진행 중인 플랜이 없습니다",
+  "focusedNoPlanMessage": "집중 모드가 켜져 있지만 표시할 플랜이 없습니다. 전체 앱으로 돌아가시겠어요?"
 }

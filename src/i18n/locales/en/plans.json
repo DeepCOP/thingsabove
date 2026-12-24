@@ -231,5 +231,7 @@
   "inviteOpensInFocusedMode": "You'll see only this plan and Settings. You can turn off Focused Mode in Settings.",
   "inviteBibleVersionTitle": "Bible version: {{version}}",
   "inviteBibleVersionNotice": "You can change it later in Settings.",
-  "switchToFullApp": "Switch to the full app"
+  "switchToFullApp": "Switch to the full app",
+  "focusedNoPlanTitle": "No plan in progress",
+  "focusedNoPlanMessage": "Focused Mode is on, but there's no plan to show. Would you like to switch back to the full app?"
 }

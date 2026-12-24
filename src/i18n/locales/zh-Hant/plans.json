@@ -231,5 +231,7 @@
   "inviteOpensInFocusedMode": "你只會看到此計畫和設定。你可以在設定中關閉專注模式。",
   "inviteBibleVersionTitle": "聖經譯本：{{version}}",
   "inviteBibleVersionNotice": "你之後可以在設定中更改。",
-  "switchToFullApp": "切換到完整應用程式"
+  "switchToFullApp": "切換到完整應用程式",
+  "focusedNoPlanTitle": "沒有進行中的計畫",
+  "focusedNoPlanMessage": "專注模式已開啟，但沒有可顯示的計畫。要切換回完整應用程式嗎？"
 }

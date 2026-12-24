@@ -1,4 +1,3 @@
-import LoadingSpinner from '@/src/components/LoadingSpinner';
 import { useFocusedMode } from '@/src/hooks/useFocusedMode';
 import { getFocusedHomeHref } from '@/src/lib/focusedMode';
 import { useAppStore } from '@/src/state/useAppStore';
@@ -8,13 +7,14 @@ export default function Index() {
   const hasCompletedOnboarding = useAppStore((state) => state.hasCompletedOnboarding);
   const focused = useFocusedMode();
 
-  if (hasCompletedOnboarding && focused.homeProgressId) {
-    return <Redirect href={getFocusedHomeHref(focused.homeProgressId)} />;
+  // Focused Mode needs a signed-in account, and onboarding would show screens it hides.
+  if (focused.progressId) {
+    return <Redirect href={getFocusedHomeHref(focused.progressId)} />;
   }
 
-  if (hasCompletedOnboarding && focused.resolving) {
-    return <LoadingSpinner />;
-  }
-
-  return <Redirect href={hasCompletedOnboarding ? '/app/(tabs)/PlansTab' : '/app/onboarding'} />;
+  return (
+    <Redirect
+      href={hasCompletedOnboarding || focused.enabled ? '/app/(tabs)/PlansTab' : '/app/onboarding'}
+    />
+  );
 }

@@ -1,9 +1,12 @@
 import { supabase } from '@/src/lib/supabaseClient';
 import NetInfo from '@react-native-community/netinfo';
 import { useAuth } from '@/src/state/AuthContext';
+import { sameFocusedModeValues } from '@/src/lib/focusedMode';
 import { useAppStore } from '@/src/state/useAppStore';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
+
+const FOREIGN_KEY_VIOLATION = '23503';
 
 export function useFocusedModeSync() {
   const { session } = useAuth();
@@ -29,24 +32,32 @@ export function useFocusedModeSync() {
 
         if (local && local.revision !== local.syncedRevision) {
           const sentRevision = local.revision;
-          // Every account has a profile row (created at sign-up), so an update is enough.
-          const { error } = await supabase
-            .from('profiles')
-            .update({ focused_mode: local.enabled, focused_plan_id: local.planId })
-            .eq('id', userId);
-          if (error) throw error;
-          if (!stopped) useAppStore.getState().markFocusedModeSynced(userId, sentRevision);
+          const sent = { enabled: local.enabled, progressId: local.progressId };
+
+          if (!sameFocusedModeValues(local.server, sent)) {
+            // Every account has a profile row (created at sign-up), so an update is enough.
+            const { error } = await supabase
+              .from('profiles')
+              .update({ focused_mode: sent.enabled, focused_progress_id: sent.progressId })
+              .eq('id', userId);
+            if (error?.code === FOREIGN_KEY_VIOLATION) {
+              if (!stopped) useAppStore.getState().updateFocusedMode(userId, { progressId: null });
+              return;
+            }
+            if (error) throw error;
+          }
+          if (!stopped) useAppStore.getState().markFocusedModeSynced(userId, sentRevision, sent);
         } else {
           const { data, error } = await supabase
             .from('profiles')
-            .select('focused_mode, focused_plan_id')
+            .select('focused_mode, focused_progress_id')
             .eq('id', userId)
             .maybeSingle();
           if (error) throw error;
           if (!stopped) {
             useAppStore.getState().applyRemoteFocusedMode(userId, {
               enabled: data?.focused_mode ?? false,
-              planId: data?.focused_plan_id ?? null,
+              progressId: data?.focused_progress_id ?? null,
             });
           }
         }

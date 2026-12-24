@@ -231,5 +231,7 @@
   "inviteOpensInFocusedMode": "Solo verás este plan y Ajustes. Puedes desactivar el modo enfoque en Ajustes.",
   "inviteBibleVersionTitle": "Versión de la Biblia: {{version}}",
   "inviteBibleVersionNotice": "Puedes cambiarla más tarde en Configuración.",
-  "switchToFullApp": "Cambiar a la aplicación completa"
+  "switchToFullApp": "Cambiar a la aplicación completa",
+  "focusedNoPlanTitle": "No hay ningún plan en curso",
+  "focusedNoPlanMessage": "El modo enfoque está activado, pero no hay ningún plan para mostrar. ¿Quieres volver a la aplicación completa?"
 }

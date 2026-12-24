@@ -231,5 +231,7 @@
   "inviteOpensInFocusedMode": "Você verá apenas este plano e as Configurações. Você pode desativar o modo foco nas Configurações.",
   "inviteBibleVersionTitle": "Versão da Bíblia: {{version}}",
   "inviteBibleVersionNotice": "Você pode alterá-la depois nas Configurações.",
-  "switchToFullApp": "Mudar para o aplicativo completo"
+  "switchToFullApp": "Mudar para o aplicativo completo",
+  "focusedNoPlanTitle": "Nenhum plano em andamento",
+  "focusedNoPlanMessage": "O modo foco está ativado, mas não há nenhum plano para mostrar. Quer voltar para o app completo?"
 }

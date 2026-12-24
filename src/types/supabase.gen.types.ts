@@ -1389,7 +1389,7 @@ export type Database = {
           email: string;
           expo_push_token: string | null;
           focused_mode: boolean;
-          focused_plan_id: string | null;
+          focused_progress_id: string | null;
           first_name: string;
           id: string;
           last_name: string;
@@ -1415,7 +1415,7 @@ export type Database = {
           email: string;
           expo_push_token?: string | null;
           focused_mode?: boolean;
-          focused_plan_id?: string | null;
+          focused_progress_id?: string | null;
           first_name: string;
           id: string;
           last_name: string;
@@ -1441,7 +1441,7 @@ export type Database = {
           email?: string;
           expo_push_token?: string | null;
           focused_mode?: boolean;
-          focused_plan_id?: string | null;
+          focused_progress_id?: string | null;
           first_name?: string;
           id?: string;
           last_name?: string;
@@ -1461,10 +1461,10 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
-            foreignKeyName: 'profiles_focused_plan_id_fkey';
-            columns: ['focused_plan_id'];
+            foreignKeyName: 'profiles_focused_progress_id_fkey';
+            columns: ['focused_progress_id'];
             isOneToOne: false;
-            referencedRelation: 'devotional_plans';
+            referencedRelation: 'plan_progress';
             referencedColumns: ['id'];
           },
         ];

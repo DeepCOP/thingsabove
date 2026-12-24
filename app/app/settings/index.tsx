@@ -3,37 +3,17 @@ import { deleteAccount } from '@/src/api/mutations';
 import LoadingSpinner from '@/src/components/LoadingSpinner';
 import LanguageSelector from '@/src/components/LanguageSelector';
 import AppVersionRows from '@/src/components/AppVersionRows';
-import FocusedModeSettings from '@/src/components/FocusedModeSettings';
+import FocusedModeSection from '@/src/components/FocusedModeSection';
 import { useNotificationSettings } from '@/src/hooks/useNotificationSetting';
-import { useFocusedMode } from '@/src/hooks/useFocusedMode';
 import { registerForPushNotificationsAsync } from '@/src/hooks/usePushNotifications';
 import { openStoreReviewPage } from '@/src/lib/storeReview';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/src/state/AuthContext';
 import { useAppStore } from '@/src/state/useAppStore';
-import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
 
-/**
- * Opened from a plan's menu (with that plan's `progressId`) or while focused
- * mode is on, Settings shows the reduced screen with the focused mode options.
- * Anywhere else it shows the full Settings.
- */
 export default function SettingsScreen() {
-  const { homeProgressId } = useFocusedMode();
-  const params = useLocalSearchParams<{ progressId?: string | string[] }>();
-  const fromPlan = Array.isArray(params.progressId) ? params.progressId[0] : params.progressId;
-  const planProgressId = fromPlan || homeProgressId;
-
-  return planProgressId ? (
-    <FocusedModeSettings progressId={planProgressId} />
-  ) : (
-    <NotificationSettingsScreen />
-  );
-}
-
-function NotificationSettingsScreen() {
   const { t } = useTranslation('app');
   const {
     aiNotificationsEnabled,
@@ -101,6 +81,7 @@ function NotificationSettingsScreen() {
     <ScrollView
       className="flex-1 bg-white dark:bg-black px-4 pt-6"
       contentContainerStyle={{ paddingBottom: 48 }}>
+      <FocusedModeSection />
       <LanguageSelector />
       <Text className="text-xl font-bold dark:text-white mb-6">{t('notifications')}</Text>
       {loading ? <LoadingSpinner /> : null}

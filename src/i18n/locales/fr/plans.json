@@ -231,5 +231,7 @@
   "inviteOpensInFocusedMode": "Vous ne verrez que ce plan et les Réglages. Vous pouvez désactiver le mode concentration dans les Réglages.",
   "inviteBibleVersionTitle": "Version de la Bible : {{version}}",
   "inviteBibleVersionNotice": "Vous pourrez la modifier plus tard dans les Paramètres.",
-  "switchToFullApp": "Passer à l'application complète"
+  "switchToFullApp": "Passer à l'application complète",
+  "focusedNoPlanTitle": "Aucun plan en cours",
+  "focusedNoPlanMessage": "Le mode concentration est activé, mais il n'y a aucun plan à afficher. Voulez-vous revenir à l'application complète ?"
 }

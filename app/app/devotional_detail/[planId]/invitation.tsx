@@ -174,7 +174,7 @@ export default function PlanInvitation() {
               onSuccess: (progress) => {
                 if (!progress) return;
                 if (applyInviteSetup()) {
-                  openFocusedPlan(planId, progress.id);
+                  openFocusedPlan(progress.id);
                   return;
                 }
 
@@ -190,7 +190,7 @@ export default function PlanInvitation() {
           existingProgress?.progress_id
             ? () => {
                 if (applyInviteSetup()) {
-                  openFocusedPlan(planId, existingProgress.progress_id);
+                  openFocusedPlan(existingProgress.progress_id);
                   return;
                 }
 

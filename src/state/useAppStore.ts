@@ -9,7 +9,9 @@ import type {
 import {
   DEFAULT_FOCUSED_MODE_SETTINGS,
   normalizeInviteVersionId,
+  sameFocusedModeValues,
   type FocusedModeSettings,
+  type FocusedModeValues,
   type InviteLinkSetup,
 } from '@/src/lib/focusedMode';
 import { DevotionalDays } from '@/src/types/types';
@@ -108,16 +110,11 @@ type AppState = {
   /** Focused-mode settings by account id; see FocusedModeSettings. */
   focusedMode: Record<string, FocusedModeSettings>;
   /** A local edit of the account-wide settings, sent to the server by useFocusedModeSync. */
-  updateFocusedMode: (
-    userId: string,
-    patch: Partial<Pick<FocusedModeSettings, 'enabled' | 'planId' | 'progressId'>>,
-  ) => void;
+  updateFocusedMode: (userId: string, patch: Partial<FocusedModeValues>) => void;
   /** Applies the server's settings, unless local edits are still waiting to be sent. */
-  applyRemoteFocusedMode: (
-    userId: string,
-    remote: Pick<FocusedModeSettings, 'enabled' | 'planId'>,
-  ) => void;
-  markFocusedModeSynced: (userId: string, revision: number) => void;
+  applyRemoteFocusedMode: (userId: string, remote: FocusedModeValues) => void;
+  /** Records that the server now holds `sent`, the values of local edit `revision`. */
+  markFocusedModeSynced: (userId: string, revision: number, sent: FocusedModeValues) => void;
 
   pendingInviteSetup: PendingInviteSetup | null;
   setPendingInviteSetup: (setup: PendingInviteSetup) => void;
@@ -338,16 +335,22 @@ const normalizeFocusedMode = (value: unknown): Record<string, FocusedModeSetting
     Object.entries(value).flatMap(([userId, entry]) => {
       if (!isNonEmptyString(userId) || !isRecord(entry)) return [];
       const revision = toRevision(entry.revision);
+      const server = isRecord(entry.server)
+        ? {
+            enabled: entry.server.enabled === true,
+            progressId: isNonEmptyString(entry.server.progressId) ? entry.server.progressId : null,
+          }
+        : null;
 
       return [
         [
           userId,
           {
             enabled: entry.enabled === true,
-            planId: isNonEmptyString(entry.planId) ? entry.planId : null,
             progressId: isNonEmptyString(entry.progressId) ? entry.progressId : null,
             revision,
             syncedRevision: Math.min(toRevision(entry.syncedRevision), revision),
+            server,
           },
         ],
       ];
@@ -549,40 +552,44 @@ export const useAppStore = create<AppState>()(
         set((state) => {
           const current = state.focusedMode[userId] ?? DEFAULT_FOCUSED_MODE_SETTINGS;
           const next = { ...current, ...patch };
-          if (next.planId !== current.planId && !hasOwn(patch, 'progressId')) {
-            next.progressId = null;
+          if (next.enabled === current.enabled && next.progressId === current.progressId) {
+            return state;
           }
-          // Only the account-wide fields need sending; the progress hint stays on the device.
-          if (next.enabled !== current.enabled || next.planId !== current.planId) {
-            next.revision = current.revision + 1;
-          }
+          next.revision = current.revision + 1;
           return { focusedMode: { ...state.focusedMode, [userId]: next } };
         }),
       applyRemoteFocusedMode: (userId, remote) =>
         set((state) => {
           const current = state.focusedMode[userId] ?? DEFAULT_FOCUSED_MODE_SETTINGS;
-          if (current.revision !== current.syncedRevision) return state;
-          if (current.enabled === remote.enabled && current.planId === remote.planId) return state;
+          const unsent = current.revision !== current.syncedRevision;
+          if (
+            sameFocusedModeValues(current.server, remote) &&
+            (unsent || sameFocusedModeValues(current, remote))
+          ) {
+            return state;
+          }
           return {
             focusedMode: {
               ...state.focusedMode,
-              [userId]: {
-                ...current,
-                enabled: remote.enabled,
-                planId: remote.planId,
-                progressId: remote.planId === current.planId ? current.progressId : null,
-              },
+              // Unsent local edits win; only the server copy is refreshed.
+              [userId]: unsent
+                ? { ...current, server: remote }
+                : { ...current, ...remote, server: remote },
             },
           };
         }),
-      markFocusedModeSynced: (userId, revision) =>
+      markFocusedModeSynced: (userId, revision, sent) =>
         set((state) => {
           const current = state.focusedMode[userId];
           if (!current || current.syncedRevision >= revision) return state;
           return {
             focusedMode: {
               ...state.focusedMode,
-              [userId]: { ...current, syncedRevision: Math.min(revision, current.revision) },
+              [userId]: {
+                ...current,
+                syncedRevision: Math.min(revision, current.revision),
+                server: sent,
+              },
             },
           };
         }),

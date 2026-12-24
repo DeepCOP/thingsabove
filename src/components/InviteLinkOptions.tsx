@@ -1,3 +1,4 @@
+import { DEFAULT_BIBLE_VERSION_ID } from '@/src/bible/manifest';
 import type { InviteLinkSetup } from '@/src/lib/focusedMode';
 import { useBible } from '@/src/state/BibleContext';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,8 +25,6 @@ type Props = {
 
 type VersionOption = { id: string; label: string };
 
-const FEATURED_VERSION_CODES = ['NIV', 'KJV'];
-
 const versionOptionLabel = (version: { label?: string; shortLabel: string }) =>
   version.label && version.label !== version.shortLabel
     ? `${version.label} (${version.shortLabel})`
@@ -36,17 +35,16 @@ export default function InviteLinkOptions({ value, onChange, planTitle, disabled
   const dark = useColorScheme() === 'dark';
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { versions, preferencesReady } = useBible();
+  const { versions, preferencesReady, preferredVersionId } = useBible();
   const [pickerOpen, setPickerOpen] = useState(false);
   const checkedColor = dark ? '#ffffff' : '#111827';
   const uncheckedColor = dark ? '#6b7280' : '#9ca3af';
   const iconColor = dark ? '#d1d5db' : '#4b5563';
 
   const libraryVersions = versions.filter((version) => version.isAdded);
-  const featured: VersionOption[] = FEATURED_VERSION_CODES.flatMap((code) => {
-    const version =
-      libraryVersions.find((entry) => entry.id.toUpperCase() === code) ??
-      libraryVersions.find((entry) => entry.shortLabel.toUpperCase() === code);
+  const featuredIds = [...new Set([preferredVersionId, DEFAULT_BIBLE_VERSION_ID])];
+  const featured: VersionOption[] = featuredIds.flatMap((id) => {
+    const version = libraryVersions.find((entry) => entry.id === id);
     return version ? [{ id: version.id, label: versionOptionLabel(version) }] : [];
   });
   const others: VersionOption[] = libraryVersions

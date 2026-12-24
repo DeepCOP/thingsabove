@@ -54,7 +54,7 @@ export default function PlanProgress() {
   const focused = useFocusedMode();
   const { openFullApp } = useFocusedModeNavigation();
   // In focused mode this plan is the app's only screen: nothing sits behind it.
-  const isFocusedHome = !!focused.homeProgressId && focused.homeProgressId === progressIdParam;
+  const isFocusedHome = !!focused.progressId && focused.progressId === progressIdParam;
   const { planProgressQuery } = usePlanProgress(
     progressIdParam as string,
     session?.user?.id as string,
@@ -468,25 +468,24 @@ export default function PlanProgress() {
               </TouchableOpacity>
             )}
 
-            {/* Opens the reduced Settings for this plan, where focused mode is turned on or off. */}
-            <TouchableOpacity
-              onPress={() => {
-                setMenuVisible(false);
-                router.push({
-                  pathname: '/app/settings',
-                  params: { progressId: progressIdParam as string },
-                });
-              }}
-              className="flex-row items-center px-4 py-3">
-              <Ionicons
-                name="settings-outline"
-                size={22}
-                color={colorScheme === 'dark' ? '#fff' : '#000'}
-              />
-              <Text className="ml-3 text-base font-semibold text-black dark:text-white">
-                {t('settings', { ns: 'app' })}
-              </Text>
-            </TouchableOpacity>
+            {/* Focused Mode hides the Profile tab, so Settings is reached from here instead. */}
+            {isFocusedHome ? (
+              <TouchableOpacity
+                onPress={() => {
+                  setMenuVisible(false);
+                  router.push('/app/settings');
+                }}
+                className="flex-row items-center px-4 py-3">
+                <Ionicons
+                  name="settings-outline"
+                  size={22}
+                  color={colorScheme === 'dark' ? '#fff' : '#000'}
+                />
+                <Text className="ml-3 text-base font-semibold text-black dark:text-white">
+                  {t('settings', { ns: 'app' })}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
 
             {/* Stopping the plan would leave focused mode with nothing to show. */}
             {!isFocusedHome ? (

@@ -231,5 +231,7 @@
   "inviteOpensInFocusedMode": "Anda hanya akan melihat rencana ini dan Pengaturan. Anda dapat mematikan Mode Fokus di Pengaturan.",
   "inviteBibleVersionTitle": "Versi Alkitab: {{version}}",
   "inviteBibleVersionNotice": "Anda dapat mengubahnya nanti di Pengaturan.",
-  "switchToFullApp": "Beralih ke aplikasi lengkap"
+  "switchToFullApp": "Beralih ke aplikasi lengkap",
+  "focusedNoPlanTitle": "Tidak ada rencana yang sedang berjalan",
+  "focusedNoPlanMessage": "Mode Fokus aktif, tetapi tidak ada rencana untuk ditampilkan. Ingin kembali ke aplikasi lengkap?"
 }

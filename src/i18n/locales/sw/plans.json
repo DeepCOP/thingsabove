@@ -231,5 +231,7 @@
   "inviteOpensInFocusedMode": "Utaona mpango huu na Mipangilio pekee. Unaweza kuzima Hali ya Kuzingatia katika Mipangilio.",
   "inviteBibleVersionTitle": "Toleo la Biblia: {{version}}",
   "inviteBibleVersionNotice": "Unaweza kulibadilisha baadaye kwenye Mipangilio.",
-  "switchToFullApp": "Badili kwenda programu kamili"
+  "switchToFullApp": "Badili kwenda programu kamili",
+  "focusedNoPlanTitle": "Hakuna mpango unaoendelea",
+  "focusedNoPlanMessage": "Hali ya Kuzingatia imewashwa, lakini hakuna mpango wa kuonyesha. Ungependa kurudi kwenye programu kamili?"
 }

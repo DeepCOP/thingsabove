@@ -8,6 +8,7 @@ import { StyleSheet } from 'react-native';
 
 import { useAuth } from '@/src/state/AuthContext';
 import { useApplyPendingBibleVersion } from '@/src/hooks/useApplyPendingBibleVersion';
+import { useFocusedMode } from '@/src/hooks/useFocusedMode';
 import { useFocusedModeSync } from '@/src/hooks/useFocusedModeSync';
 import { usePushNotifications } from '@/src/hooks/usePushNotifications';
 import { useAppStore } from '@/src/state/useAppStore';
@@ -23,7 +24,9 @@ export default function AppLayout() {
   const { colors } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
-  const hasCompletedOnboarding = useAppStore((state) => state.hasCompletedOnboarding);
+  const onboardingSeen = useAppStore((state) => state.hasCompletedOnboarding);
+  const focused = useFocusedMode();
+  const hasCompletedOnboarding = onboardingSeen || focused.enabled;
   const userId = session?.user?.id ?? null;
   const [checkedPendingAuthRedirectUserId, setCheckedPendingAuthRedirectUserId] = useState<
     string | null

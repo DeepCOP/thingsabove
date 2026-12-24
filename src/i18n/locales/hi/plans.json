@@ -231,5 +231,7 @@
   "inviteOpensInFocusedMode": "आपको केवल यह योजना और सेटिंग्स दिखेंगी। आप सेटिंग्स में फ़ोकस मोड बंद कर सकते हैं।",
   "inviteBibleVersionTitle": "बाइबल संस्करण: {{version}}",
   "inviteBibleVersionNotice": "आप इसे बाद में सेटिंग्स में बदल सकते हैं।",
-  "switchToFullApp": "पूरे ऐप पर जाएँ"
+  "switchToFullApp": "पूरे ऐप पर जाएँ",
+  "focusedNoPlanTitle": "कोई योजना जारी नहीं है",
+  "focusedNoPlanMessage": "फ़ोकस मोड चालू है, लेकिन दिखाने के लिए कोई योजना नहीं है। क्या आप पूरे ऐप पर वापस जाना चाहेंगे?"
 }

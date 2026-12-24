@@ -16,7 +16,7 @@ export default function PlanComplete() {
   const resolvedPlanId = Array.isArray(planId) ? planId[0] : planId;
   const router = useRouter();
   // In focused mode a finished plan stays the app's only screen.
-  const { homeProgressId } = useFocusedMode();
+  const { progressId: focusedProgressId } = useFocusedMode();
   const { session } = useAuth();
   const userId = session?.user?.id;
   const { data: plan } = useFetchDevotionalPlanById(resolvedPlanId ?? '');
@@ -40,6 +40,12 @@ export default function PlanComplete() {
 
   if (plan === null) return <PlanUnavailable />;
 
+  // The finished plan is usually right behind this screen.
+  const goBackToPlan = () => {
+    if (router.canGoBack()) router.back();
+    else if (focusedProgressId) router.replace(getFocusedHomeHref(focusedProgressId));
+  };
+
   return (
     <PlanCompleteScreen
       plan={plan}
@@ -48,19 +54,9 @@ export default function PlanComplete() {
       currentRating={currentRating}
       ratingLoading={ratingLoading}
       ratingSaving={ratingSaving}
-      onBack={() => {
-        if (router.canGoBack()) {
-          router.back();
-          return;
-        }
-        if (homeProgressId) router.replace(getFocusedHomeHref(homeProgressId));
-      }}
-      focusedMode={!!homeProgressId}
-      onBackToPlan={() => {
-        // The finished plan is usually right behind this screen.
-        if (router.canGoBack()) router.back();
-        else if (homeProgressId) router.replace(getFocusedHomeHref(homeProgressId));
-      }}
+      onBack={goBackToPlan}
+      focusedMode={!!focusedProgressId}
+      onBackToPlan={goBackToPlan}
       onFindMorePlans={() => {
         router.replace({
           pathname: '/app/(tabs)/PlansTab',

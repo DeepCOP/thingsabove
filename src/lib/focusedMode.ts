@@ -48,55 +48,28 @@ export const inviteLinkSetupToParams = (
   [INVITE_VERSION_PARAM]: normalizeInviteVersionId(setup?.versionId) ?? undefined,
 });
 
-/**
- * One account's focused-mode settings as kept on the device. `enabled` and
- * `planId` mirror the account-wide settings (`profiles.focused_mode`, `profiles.focused_plan_id`);
- * `revision` counts local edits and `syncedRevision` the last one the server
- * accepted, so unsent edits survive restarts and are sent when online.
- * `progressId` is a device-only hint: the run of the plan last opened, so the
- * app can open it at once, before the plan list has loaded.
- */
-export type FocusedModeSettings = {
+/** The account-wide values: `profiles.focused_mode` and `profiles.focused_progress_id`. */
+export type FocusedModeValues = {
   enabled: boolean;
-  planId: string | null;
   progressId: string | null;
+};
+
+export type FocusedModeSettings = FocusedModeValues & {
   revision: number;
   syncedRevision: number;
+  server: FocusedModeValues | null;
 };
 
 export const DEFAULT_FOCUSED_MODE_SETTINGS: FocusedModeSettings = {
   enabled: false,
-  planId: null,
   progressId: null,
   revision: 0,
   syncedRevision: 0,
+  server: null,
 };
 
-export type FocusablePlanProgress = {
-  plan_id: string;
-  progress_id: string;
-  completed_once: boolean | null;
-};
-
-/**
- * The run of the focused plan to show: the hinted run while it still exists,
- * else the newest unfinished run, else the newest finished one, so a
- * completed plan stays on screen. `progresses` is newest first.
- */
-export const pickFocusedProgress = <T extends FocusablePlanProgress>(
-  progresses: readonly T[],
-  planId: string,
-  hintProgressId?: string | null,
-): T | null => {
-  const runs = progresses.filter((progress) => progress.plan_id === planId);
-
-  return (
-    runs.find((progress) => progress.progress_id === hintProgressId) ??
-    runs.find((progress) => !progress.completed_once) ??
-    runs[0] ??
-    null
-  );
-};
+export const sameFocusedModeValues = (a: FocusedModeValues | null, b: FocusedModeValues) =>
+  !!a && a.enabled === b.enabled && a.progressId === b.progressId;
 
 export const getFocusedHomeHref = (progressId: string): Href => ({
   pathname: '/app/plan_progress/[progressId]',
