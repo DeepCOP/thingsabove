@@ -5,7 +5,7 @@ import {
 } from '@/src/lib/focusedMode';
 import { useAuth } from '@/src/state/AuthContext';
 import { useAppStore } from '@/src/state/useAppStore';
-import { useRouter } from 'expo-router';
+import { useRouter, type Router } from 'expo-router';
 import { useCallback } from 'react';
 
 export type FocusedModeState = {
@@ -25,7 +25,22 @@ export function useFocusedMode(): FocusedModeState {
   return { userId, settings, enabled, progressId: enabled ? settings.progressId : null };
 }
 
-/** Turning focused mode on or off resets navigation so only the right screens remain. */
+/**
+ * Switching modes resets navigation so only the right screens remain: back
+ * can never return to screens of the other mode.
+ */
+export const resetToFocusedPlan = (router: Router, progressId: string) => {
+  if (router.canDismiss()) router.dismissAll();
+  router.replace(getFocusedHomeHref(progressId));
+};
+
+/** With `stayOnProgressId`, that plan stays open above the Plans tab. */
+export const resetToFullApp = (router: Router, stayOnProgressId?: string | null) => {
+  if (router.canDismiss()) router.dismissAll();
+  router.replace('/app/(tabs)/PlansTab');
+  if (stayOnProgressId) router.push(getFocusedHomeHref(stayOnProgressId));
+};
+
 export function useFocusedModeNavigation() {
   const router = useRouter();
   const { session } = useAuth();
@@ -36,8 +51,7 @@ export function useFocusedModeNavigation() {
     (progressId: string) => {
       if (!userId) return;
       updateFocusedMode(userId, { enabled: true, progressId });
-      if (router.canDismiss()) router.dismissAll();
-      router.replace(getFocusedHomeHref(progressId));
+      resetToFocusedPlan(router, progressId);
     },
     [router, updateFocusedMode, userId],
   );
@@ -47,9 +61,7 @@ export function useFocusedModeNavigation() {
     (stayOnProgressId?: string | null) => {
       if (!userId) return;
       updateFocusedMode(userId, { enabled: false });
-      if (router.canDismiss()) router.dismissAll();
-      router.replace('/app/(tabs)/PlansTab');
-      if (stayOnProgressId) router.push(getFocusedHomeHref(stayOnProgressId));
+      resetToFullApp(router, stayOnProgressId);
     },
     [router, updateFocusedMode, userId],
   );
