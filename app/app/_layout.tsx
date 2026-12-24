@@ -18,6 +18,13 @@ const APP_ONBOARDING = '/app/onboarding' as Href;
 
 const getRoutePathname = (href: string) => href.split('?')[0] ?? href;
 
+const HOME_TAB_PATHNAMES = new Set([
+  '/app/PlansTab',
+  '/app/BibleTab',
+  '/app/CommunityTab',
+  '/app/ProfileTab',
+]);
+
 export default function AppLayout() {
   const { t } = useTranslation('app');
   const { session } = useAuth();
@@ -35,10 +42,10 @@ export default function AppLayout() {
     null,
   );
   const isCheckingPendingAuthRedirect =
-    Boolean(userId && hasCompletedOnboarding && checkedPendingAuthRedirectUserId !== userId) ||
+    Boolean(userId && checkedPendingAuthRedirectUserId !== userId) ||
     Boolean(pendingAuthRedirectPathname && pendingAuthRedirectPathname !== pathname);
   const onboardingRedirect = !hasCompletedOnboarding
-    ? pathname !== '/app' && pathname !== '/app/onboarding'
+    ? HOME_TAB_PATHNAMES.has(pathname) && !isCheckingPendingAuthRedirect
       ? APP_ONBOARDING
       : null
     : pathname === '/app/onboarding' && !isCheckingPendingAuthRedirect
@@ -62,7 +69,7 @@ export default function AppLayout() {
       return;
     }
 
-    if (!hasCompletedOnboarding || checkedPendingAuthRedirectUserId === userId) return;
+    if (checkedPendingAuthRedirectUserId === userId) return;
 
     let isActive = true;
 
@@ -99,7 +106,7 @@ export default function AppLayout() {
     return () => {
       isActive = false;
     };
-  }, [checkedPendingAuthRedirectUserId, hasCompletedOnboarding, router, userId]);
+  }, [checkedPendingAuthRedirectUserId, router, userId]);
 
   useEffect(() => {
     if (!pendingAuthRedirectPathname || pendingAuthRedirectPathname !== pathname) return;
