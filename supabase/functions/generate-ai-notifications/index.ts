@@ -110,7 +110,7 @@ Message rules:
 - keep it concise enough for a push notification
 - maximum ${MAX_NOTIFICATION_MESSAGE_LENGTH} characters total, including spaces and line breaks
 - stay rooted in Scripture, prayer, fellowship, church life, generosity, witness, or faithful daily obedience
-- Every message must start with a Bible verse excerpt or faithful paraphrase with its reference, then speak directly to the user with encouragement drawn from that passage
+- Every message must speak directly to the user and include a related Bible verse excerpt or faithful paraphrase with its reference
 - Format the message as: the verse first on its own line in quotes with the reference, then an empty line, then the main message
 - Use short-form Bible book names in references when possible, such as Ps., Prov., and Matt.
 - For non-English notifications, use a natural Bible reference style for that language when confident; otherwise keep a short standard reference
