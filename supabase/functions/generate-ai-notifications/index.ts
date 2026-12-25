@@ -110,13 +110,14 @@ Message rules:
 - keep it concise enough for a push notification
 - maximum ${MAX_NOTIFICATION_MESSAGE_LENGTH} characters total, including spaces and line breaks
 - stay rooted in Scripture, prayer, fellowship, church life, generosity, witness, or faithful daily obedience
-- Every message must first speak directly to the user, then include a related Bible verse excerpt or faithful paraphrase with its reference
-- Format the message as: main message first, then an empty line, then the verse on its own line in quotes with the reference
+- Every message must speak directly to the user and include a related Bible verse excerpt or faithful paraphrase with its reference
+- Format the message as: the verse first on its own line in quotes with the reference, then an empty line, then the main message
 - Use short-form Bible book names in references when possible, such as Ps., Prov., and Matt.
 - For non-English notifications, use a natural Bible reference style for that language when confident; otherwise keep a short standard reference
-- The main message should lead, and the verse should support or reinforce that message
-- Keep the verse connected to the invitation, encouragement, or challenge you are giving
-- Example shape only: "Take a few quiet minutes with God today and let Him steady your heart.\n\n\"Be still, and know that I am God\" (Ps. 46:10)."
+- Choose the passage first to fit the chosen category and the user's context, then build the main message on what that passage actually says
+- The main message must grow out of the passage: apply its truth, promise, or call to the user's day; do not write a message that merely sits beside an unrelated verse
+- Keep the passage faithful to its meaning in context; do not bend a verse to fit a message
+- Example shape only: "\"Be still, and know that I am God\" (Ps. 46:10).\n\nTake a few quiet minutes with God today and let Him steady your heart."
 
 Decision rules:
 - If no occasional notification should be planned right now, return should_send: false
@@ -128,7 +129,7 @@ Return JSON only with this shape:
   "should_send": true,
   "category": "daily_devotion",
   "title": "Short title here",
-  "message": "Warm message here.\n\n\"Related verse here\" (Reference here).",
+  "message": "\"Bible verse here\" (Reference here).\n\nWarm message based on the verse here.",
   "schedule": {
     "day_offset": 1,
     "local_hour": 19
