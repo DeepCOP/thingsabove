@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
+import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  ScrollView,
   Text,
   TouchableOpacity,
   useColorScheme,
@@ -24,6 +26,8 @@ type Props = {
   isSubmitting: boolean;
   isSharing: boolean;
   submitLabel: string;
+  /** Options for the shared invite link, shown under the intro card. */
+  linkOptions?: ReactNode;
 
   onToggle: (id: string) => void;
   onSelectAll: () => void;
@@ -39,6 +43,7 @@ export default function InviteFriendsScreen({
   isSubmitting,
   isSharing,
   submitLabel,
+  linkOptions,
   onToggle,
   onSelectAll,
   onClearSelection,
@@ -72,8 +77,10 @@ export default function InviteFriendsScreen({
     </View>
   );
 
-  return (
-    <View className="flex-1 bg-white dark:bg-black px-4" style={{ paddingBottom: insets.bottom }}>
+  // The intro and link options scroll with the friends list or the empty state,
+  // so a tall options card never pushes content over itself.
+  const header = (
+    <>
       <View className="mt-6 rounded-2xl border border-gray-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
         <Text className="text-lg font-semibold text-gray-900 dark:text-white">
           {t('inviteFriendsTitle')}
@@ -83,23 +90,34 @@ export default function InviteFriendsScreen({
         </Text>
       </View>
 
+      {linkOptions}
+    </>
+  );
+
+  return (
+    <View className="flex-1 bg-white dark:bg-black px-4" style={{ paddingBottom: insets.bottom }}>
       {friends.length > 0 ? (
         <>
-          <View className="flex-row gap-5 mt-6 mb-4 border-b border-gray-300 dark:border-gray-700">
-            <TouchableOpacity onPress={onSelectAll} className="py-3 mb-4">
-              <Text className="text-gray-700 dark:text-gray-200">{t('selectAll')}</Text>
-            </TouchableOpacity>
-
-            {selected.length > 0 && (
-              <TouchableOpacity onPress={onClearSelection} className="py-3 mb-4">
-                <Text className="text-gray-700 dark:text-gray-200">{t('selectNone')}</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-
           <FlatList
+            className="flex-1"
             data={friends}
             keyExtractor={(item) => item.id}
+            ListHeaderComponent={
+              <>
+                {header}
+                <View className="flex-row gap-5 mt-6 mb-4 border-b border-gray-300 dark:border-gray-700">
+                  <TouchableOpacity onPress={onSelectAll} className="py-3 mb-4">
+                    <Text className="text-gray-700 dark:text-gray-200">{t('selectAll')}</Text>
+                  </TouchableOpacity>
+
+                  {selected.length > 0 && (
+                    <TouchableOpacity onPress={onClearSelection} className="py-3 mb-4">
+                      <Text className="text-gray-700 dark:text-gray-200">{t('selectNone')}</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </>
+            }
             renderItem={({ item }) => {
               const isSelected = selected.includes(item.id);
 
@@ -151,46 +169,57 @@ export default function InviteFriendsScreen({
           </TouchableOpacity>
         </>
       ) : (
-        <View className="flex-1 items-center justify-center">
-          <Ionicons name="people-outline" size={32} color="#9ca3af" />
-          <Text className="mt-4 text-lg font-semibold text-gray-900 dark:text-white">
-            {t('noFriendsToInvite')}
-          </Text>
-          <Text className="mt-2 text-center text-sm leading-6 text-gray-600 dark:text-gray-400">
-            {t('noFriendsHint')}
-          </Text>
+        <>
+          <ScrollView
+            className="flex-1"
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+            showsVerticalScrollIndicator={false}>
+            {header}
+            <View className="grow items-center justify-center pt-8">
+              <Ionicons name="people-outline" size={32} color="#9ca3af" />
+              <Text className="mt-4 text-lg font-semibold text-gray-900 dark:text-white">
+                {t('noFriendsToInvite')}
+              </Text>
+              <Text className="mt-2 text-center text-sm leading-6 text-gray-600 dark:text-gray-400">
+                {t('noFriendsHint')}
+              </Text>
 
+              <TouchableOpacity
+                disabled={isAnyActionPending}
+                onPress={onAddFriend}
+                className="mt-6 rounded-full border border-gray-300 px-6 py-4 dark:border-neutral-700">
+                <Text className="font-semibold text-gray-900 dark:text-white">
+                  {t('addFriends')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+
+          {/* Kept below the scroll area so both actions stay visible. */}
           <TouchableOpacity
             disabled={isAnyActionPending}
             onPress={onSubmit}
-            className="mt-6 rounded-full bg-black px-6 py-4 dark:bg-white">
+            className="mt-4 rounded-full bg-black py-4 dark:bg-white">
             {renderButtonContent({
               label: submitLabel,
               loading: isSubmitting,
               indicatorColor: submitIndicatorColor,
-              textClassName: 'font-semibold text-white dark:text-black',
+              textClassName: 'text-center font-semibold text-white dark:text-black',
             })}
           </TouchableOpacity>
 
           <TouchableOpacity
             disabled={isAnyActionPending}
             onPress={onShareInviteLink}
-            className="mt-3 rounded-full border border-gray-300 px-6 py-4 dark:border-neutral-700">
+            className="mt-3 mb-6 rounded-full border border-gray-300 py-4 dark:border-neutral-700">
             {renderButtonContent({
               label: t('shareInviteLink'),
               loading: isSharing,
               indicatorColor: shareIndicatorColor,
-              textClassName: 'font-semibold text-gray-900 dark:text-white',
+              textClassName: 'text-center font-semibold text-gray-900 dark:text-white',
             })}
           </TouchableOpacity>
-
-          <TouchableOpacity
-            disabled={isAnyActionPending}
-            onPress={onAddFriend}
-            className="mt-3 rounded-full border border-gray-300 px-6 py-4 dark:border-neutral-700">
-            <Text className="font-semibold text-gray-900 dark:text-white">{t('addFriends')}</Text>
-          </TouchableOpacity>
-        </View>
+        </>
       )}
     </View>
   );

@@ -218,5 +218,16 @@
   "prayerNotificationMissingDetails": "Detail dukungan doa ini tidak lengkap dan saat ini tidak dapat dibuka.",
   "addReaction": "Tambahkan reaksi",
   "reactWith": "Beri reaksi {{emoji}}",
-  "removeReaction": "Hapus reaksi {{emoji}}"
+  "removeReaction": "Hapus reaksi {{emoji}}",
+  "appExperience": "Pengalaman aplikasi",
+  "focusedMode": "Mode Fokus",
+  "focusedModeHint": "Tampilkan hanya rencana bacaan yang Anda pilih.",
+  "focusedReadingPlan": "Rencana bacaan fokus",
+  "focusedPlanNone": "Tidak ada",
+  "inviteVersionDownloadTitle": "Unduh {{version}}?",
+  "inviteVersionDownloadMessage": "Undangan rencana ini menggunakan Alkitab {{label}}. Mengunduhnya memakai {{size}} data dan penyimpanan.",
+  "inviteVersionDownloadMessageNoSize": "Undangan rencana ini menggunakan Alkitab {{label}}. Alkitab ini perlu diunduh ke ponsel Anda.",
+  "inviteVersionDownloadFailedTitle": "Tidak dapat mengunduh {{version}}",
+  "inviteVersionDownloadFailedMessage": "Periksa koneksi Anda lalu coba lagi. Anda juga bisa mengunduhnya nanti dari Versi Alkitab.",
+  "notNow": "Nanti saja"
 }

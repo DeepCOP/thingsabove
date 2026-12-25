@@ -7,6 +7,9 @@ import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { useAuth } from '@/src/state/AuthContext';
+import { useApplyPendingBibleVersion } from '@/src/hooks/useApplyPendingBibleVersion';
+import { useFocusedMode } from '@/src/hooks/useFocusedMode';
+import { useFocusedModeSync } from '@/src/hooks/useFocusedModeSync';
 import { usePushNotifications } from '@/src/hooks/usePushNotifications';
 import { useAppStore } from '@/src/state/useAppStore';
 
@@ -15,13 +18,22 @@ const APP_ONBOARDING = '/app/onboarding' as Href;
 
 const getRoutePathname = (href: string) => href.split('?')[0] ?? href;
 
+const HOME_TAB_PATHNAMES = new Set([
+  '/app/PlansTab',
+  '/app/BibleTab',
+  '/app/CommunityTab',
+  '/app/ProfileTab',
+]);
+
 export default function AppLayout() {
   const { t } = useTranslation('app');
   const { session } = useAuth();
   const { colors } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
-  const hasCompletedOnboarding = useAppStore((state) => state.hasCompletedOnboarding);
+  const onboardingSeen = useAppStore((state) => state.hasCompletedOnboarding);
+  const focused = useFocusedMode();
+  const hasCompletedOnboarding = onboardingSeen || focused.enabled;
   const userId = session?.user?.id ?? null;
   const [checkedPendingAuthRedirectUserId, setCheckedPendingAuthRedirectUserId] = useState<
     string | null
@@ -30,10 +42,10 @@ export default function AppLayout() {
     null,
   );
   const isCheckingPendingAuthRedirect =
-    Boolean(userId && hasCompletedOnboarding && checkedPendingAuthRedirectUserId !== userId) ||
+    Boolean(userId && checkedPendingAuthRedirectUserId !== userId) ||
     Boolean(pendingAuthRedirectPathname && pendingAuthRedirectPathname !== pathname);
   const onboardingRedirect = !hasCompletedOnboarding
-    ? pathname !== '/app' && pathname !== '/app/onboarding'
+    ? HOME_TAB_PATHNAMES.has(pathname) && !isCheckingPendingAuthRedirect
       ? APP_ONBOARDING
       : null
     : pathname === '/app/onboarding' && !isCheckingPendingAuthRedirect
@@ -47,6 +59,8 @@ export default function AppLayout() {
     pathname !== '/app/onboarding';
 
   usePushNotifications(isNotificationNavigationReady);
+  useApplyPendingBibleVersion();
+  useFocusedModeSync();
 
   useEffect(() => {
     if (!userId) {
@@ -55,7 +69,7 @@ export default function AppLayout() {
       return;
     }
 
-    if (!hasCompletedOnboarding || checkedPendingAuthRedirectUserId === userId) return;
+    if (checkedPendingAuthRedirectUserId === userId) return;
 
     let isActive = true;
 
@@ -92,7 +106,7 @@ export default function AppLayout() {
     return () => {
       isActive = false;
     };
-  }, [checkedPendingAuthRedirectUserId, hasCompletedOnboarding, router, userId]);
+  }, [checkedPendingAuthRedirectUserId, router, userId]);
 
   useEffect(() => {
     if (!pendingAuthRedirectPathname || pendingAuthRedirectPathname !== pathname) return;

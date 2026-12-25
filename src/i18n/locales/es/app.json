@@ -218,5 +218,16 @@
   "prayerNotificationMissingDetails": "Faltan datos de este mensaje de ánimo y no se puede abrir en este momento.",
   "addReaction": "Añadir reacción",
   "reactWith": "Reaccionar con {{emoji}}",
-  "removeReaction": "Quitar la reacción {{emoji}}"
+  "removeReaction": "Quitar la reacción {{emoji}}",
+  "appExperience": "Experiencia de la app",
+  "focusedMode": "Modo enfoque",
+  "focusedModeHint": "Muestra solo el plan de lectura que elegiste.",
+  "focusedReadingPlan": "Plan de lectura en enfoque",
+  "focusedPlanNone": "Ninguno",
+  "inviteVersionDownloadTitle": "¿Descargar {{version}}?",
+  "inviteVersionDownloadMessage": "Esta invitación al plan usa la Biblia {{label}}. Descargarla usa {{size}} de datos y almacenamiento.",
+  "inviteVersionDownloadMessageNoSize": "Esta invitación al plan usa la Biblia {{label}}. Hay que descargarla en tu teléfono.",
+  "inviteVersionDownloadFailedTitle": "No se pudo descargar {{version}}",
+  "inviteVersionDownloadFailedMessage": "Revisa tu conexión e inténtalo de nuevo. También puedes descargarla más tarde desde Versiones de la Biblia.",
+  "notNow": "Ahora no"
 }

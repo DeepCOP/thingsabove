@@ -1,5 +1,6 @@
 import i18n from '@/src/i18n';
 import * as ExpoLinking from 'expo-linking';
+import { inviteLinkSetupToParams, type InviteLinkSetup } from './focusedMode';
 
 const trimTrailingSlash = (value: string) => value.replace(/\/+$/, '');
 
@@ -22,47 +23,26 @@ const buildUrl = (path: string, params?: Record<string, string | undefined>) => 
 };
 
 export const buildPlanInvitationUrl = ({
-  planId,
-  groupId,
-  invitedBy,
   inviteCode,
+  setup,
 }: {
-  planId: string;
-  groupId: string;
-  invitedBy?: string;
-  inviteCode?: string;
-}) => {
-  if (inviteCode?.trim()) {
-    return buildUrl(`/app/invite/${encodeURIComponent(inviteCode.trim())}`);
-  }
-
-  return buildUrl(`/app/devotional_detail/${planId}/invite`, {
-    groupId,
-    invitedBy,
-  });
-};
+  inviteCode: string;
+  setup?: InviteLinkSetup | null;
+}) =>
+  buildUrl(`/app/invite/${encodeURIComponent(inviteCode.trim())}`, inviteLinkSetupToParams(setup));
 
 export const buildPlanInvitationMessage = ({
-  planId,
-  groupId,
-  invitedBy,
-  inviterName,
   inviteCode,
+  inviterName,
   planTitle,
+  setup,
 }: {
-  planId: string;
-  groupId: string;
-  invitedBy?: string;
+  inviteCode: string;
   inviterName?: string;
-  inviteCode?: string;
   planTitle?: string | null;
+  setup?: InviteLinkSetup | null;
 }) => {
-  const invitationUrl = buildPlanInvitationUrl({
-    planId,
-    groupId,
-    invitedBy,
-    inviteCode,
-  });
+  const invitationUrl = buildPlanInvitationUrl({ inviteCode, setup });
   const formattedPlanTitle = planTitle?.trim()
     ? i18n.t('sharePlanTitle', { ns: 'community', title: planTitle.trim() })
     : i18n.t('shareThisPlan', { ns: 'community' });

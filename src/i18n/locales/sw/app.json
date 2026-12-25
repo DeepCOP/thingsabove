@@ -218,5 +218,16 @@
   "prayerNotificationMissingDetails": "Ujumbe huu wa kutia moyo kwa maombi hauna maelezo ya kutosha na hauwezi kufunguliwa kwa sasa.",
   "addReaction": "Ongeza hisia",
   "reactWith": "Toa hisia kwa {{emoji}}",
-  "removeReaction": "Ondoa hisia ya {{emoji}}"
+  "removeReaction": "Ondoa hisia ya {{emoji}}",
+  "appExperience": "Matumizi ya programu",
+  "focusedMode": "Hali ya Kuzingatia",
+  "focusedModeHint": "Onyesha mpango wako wa kusoma uliouchagua pekee.",
+  "focusedReadingPlan": "Mpango wa kusoma unaozingatiwa",
+  "focusedPlanNone": "Hakuna",
+  "inviteVersionDownloadTitle": "Pakua {{version}}?",
+  "inviteVersionDownloadMessage": "Mwaliko huu wa mpango unatumia Biblia ya {{label}}. Kuipakua kunatumia {{size}} ya data na hifadhi.",
+  "inviteVersionDownloadMessageNoSize": "Mwaliko huu wa mpango unatumia Biblia ya {{label}}. Inahitaji kupakuliwa kwenye simu yako.",
+  "inviteVersionDownloadFailedTitle": "Imeshindwa kupakua {{version}}",
+  "inviteVersionDownloadFailedMessage": "Angalia muunganisho wako kisha ujaribu tena. Unaweza pia kuipakua baadaye kutoka Matoleo ya Biblia.",
+  "notNow": "Si sasa"
 }

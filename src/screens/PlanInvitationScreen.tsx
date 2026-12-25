@@ -1,5 +1,13 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  Text,
+  TouchableOpacity,
+  useColorScheme,
+  View,
+} from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PlanVisibilityBadge from '../components/PlanVisibilityBadge';
@@ -25,6 +33,11 @@ type Props = {
   isDeclining: boolean;
   isContinuing?: boolean;
 
+  /** The invite link turns on focused mode for whoever joins with it. */
+  opensInFocusedMode?: boolean;
+  /** The Bible version the invite link sets, as a short label such as "NIV". */
+  inviteBibleVersionLabel?: string;
+
   onAccept: () => void;
   onContinue?: () => void;
   onDecline: () => void;
@@ -44,6 +57,8 @@ export default function PlanInvitationScreen({
   isAccepting,
   isDeclining,
   isContinuing,
+  opensInFocusedMode = false,
+  inviteBibleVersionLabel,
   onAccept,
   onContinue,
   onDecline,
@@ -52,6 +67,8 @@ export default function PlanInvitationScreen({
   const insets = useSafeAreaInsets();
   const inviterName = [firstName, lastName].filter(Boolean).join(' ').trim();
   const isBusy = isAccepting || isDeclining;
+  const iconColor = useColorScheme() === 'dark' ? '#e5e7eb' : '#111827';
+  const hasLinkSetup = opensInFocusedMode || !!inviteBibleVersionLabel;
 
   return (
     <View className="flex-1 bg-white dark:bg-black px-6 ">
@@ -105,6 +122,45 @@ export default function PlanInvitationScreen({
           {/* Start date */}
           <Text className="dark:text-gray-400 text-sm">{startDateLabel}</Text>
         </View>
+
+        {hasLinkSetup ? (
+          <View className="mb-6 rounded-2xl border border-gray-200 p-4 dark:border-neutral-800">
+            <Text className="mb-3 text-sm font-semibold text-gray-900 dark:text-white">
+              {t('inviteLinkSetsUp')}
+            </Text>
+            {opensInFocusedMode ? (
+              <View className="flex-row items-start">
+                <Ionicons
+                  name="phone-portrait-outline"
+                  size={20}
+                  color={iconColor}
+                  accessible={false}
+                />
+                <View className="ml-3 flex-1">
+                  <Text className="font-semibold text-gray-900 dark:text-white">
+                    {t('focusedMode')}
+                  </Text>
+                  <Text className="mt-1 text-sm leading-5 text-gray-600 dark:text-gray-400">
+                    {t('inviteOpensInFocusedMode')}
+                  </Text>
+                </View>
+              </View>
+            ) : null}
+            {inviteBibleVersionLabel ? (
+              <View className={`flex-row items-start${opensInFocusedMode ? ' mt-4' : ''}`}>
+                <Ionicons name="book-outline" size={20} color={iconColor} accessible={false} />
+                <View className="ml-3 flex-1">
+                  <Text className="font-semibold text-gray-900 dark:text-white">
+                    {t('inviteBibleVersionTitle', { version: inviteBibleVersionLabel })}
+                  </Text>
+                  <Text className="mt-1 text-sm leading-5 text-gray-600 dark:text-gray-400">
+                    {t('inviteBibleVersionNotice')}
+                  </Text>
+                </View>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
       </ScrollView>
       {/* Actions */}
       {!hasAccepted ? (

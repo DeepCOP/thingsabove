@@ -218,5 +218,16 @@
   "prayerNotificationMissingDetails": "此代禱鼓勵通知缺少必要資訊，暫時無法開啟。",
   "addReaction": "新增回應",
   "reactWith": "用 {{emoji}} 回應",
-  "removeReaction": "取消 {{emoji}} 回應"
+  "removeReaction": "取消 {{emoji}} 回應",
+  "appExperience": "應用程式體驗",
+  "focusedMode": "專注模式",
+  "focusedModeHint": "只顯示你選擇的讀經計畫。",
+  "focusedReadingPlan": "專注的讀經計畫",
+  "focusedPlanNone": "無",
+  "inviteVersionDownloadTitle": "下載 {{version}}？",
+  "inviteVersionDownloadMessage": "此計畫邀請使用 {{label}} 聖經。下載將佔用 {{size}} 的流量和儲存空間。",
+  "inviteVersionDownloadMessageNoSize": "此計畫邀請使用 {{label}} 聖經。需要將其下載到你的手機。",
+  "inviteVersionDownloadFailedTitle": "無法下載 {{version}}",
+  "inviteVersionDownloadFailedMessage": "請檢查網路連線後重試。你也可以稍後在聖經譯本中下載。",
+  "notNow": "以後再說"
 }

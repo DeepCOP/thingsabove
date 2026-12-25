@@ -218,5 +218,16 @@
   "prayerNotificationMissingDetails": "此代祷鼓励通知缺少必要信息，暂时无法打开。",
   "addReaction": "添加回应",
   "reactWith": "用 {{emoji}} 回应",
-  "removeReaction": "取消 {{emoji}} 回应"
+  "removeReaction": "取消 {{emoji}} 回应",
+  "appExperience": "应用体验",
+  "focusedMode": "专注模式",
+  "focusedModeHint": "只显示你选择的读经计划。",
+  "focusedReadingPlan": "专注的读经计划",
+  "focusedPlanNone": "无",
+  "inviteVersionDownloadTitle": "下载 {{version}}？",
+  "inviteVersionDownloadMessage": "此计划邀请使用 {{label}} 圣经。下载将占用 {{size}} 的流量和存储空间。",
+  "inviteVersionDownloadMessageNoSize": "此计划邀请使用 {{label}} 圣经。需要将其下载到你的手机。",
+  "inviteVersionDownloadFailedTitle": "无法下载 {{version}}",
+  "inviteVersionDownloadFailedMessage": "请检查网络连接后重试。你也可以稍后在圣经译本中下载。",
+  "notNow": "以后再说"
 }

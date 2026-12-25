@@ -6,6 +6,14 @@ import type {
   BibleVersionInstallStatus,
   BibleVersionManifestEntry,
 } from '@/src/bible/types';
+import {
+  DEFAULT_FOCUSED_MODE_SETTINGS,
+  normalizeInviteVersionId,
+  sameFocusedModeValues,
+  type FocusedModeSettings,
+  type FocusedModeValues,
+  type InviteLinkSetup,
+} from '@/src/lib/focusedMode';
 import { DevotionalDays } from '@/src/types/types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
@@ -40,6 +48,19 @@ type ReflectAndShareRequest = {
   progressId: string;
   dayId: string;
   token: string;
+};
+
+/** Link options saved when an invite link is opened, until it is accepted or declined. */
+export type PendingInviteSetup = InviteLinkSetup & {
+  groupId: string;
+  savedAt: string;
+};
+
+/** A Bible version from an accepted invite, applied once the version catalog has it. */
+export type PendingBibleVersion = {
+  userId: string;
+  versionId: string;
+  savedAt: string;
 };
 
 type AppState = {
@@ -85,6 +106,23 @@ type AppState = {
 
   theme: ThemeMode;
   setTheme: (t: ThemeMode) => void;
+
+  /** Focused-mode settings by account id; see FocusedModeSettings. */
+  focusedMode: Record<string, FocusedModeSettings>;
+  /** A local edit of the account-wide settings, sent to the server by useFocusedModeSync. */
+  updateFocusedMode: (userId: string, patch: Partial<FocusedModeValues>) => void;
+  /** Applies the server's settings, unless local edits are still waiting to be sent. */
+  applyRemoteFocusedMode: (userId: string, remote: FocusedModeValues) => void;
+  /** Records that the server now holds `sent`, the values of local edit `revision`. */
+  markFocusedModeSynced: (userId: string, revision: number, sent: FocusedModeValues) => void;
+
+  pendingInviteSetup: PendingInviteSetup | null;
+  setPendingInviteSetup: (setup: PendingInviteSetup) => void;
+  clearPendingInviteSetup: () => void;
+
+  pendingBibleVersion: PendingBibleVersion | null;
+  setPendingBibleVersion: (pending: PendingBibleVersion) => void;
+  clearPendingBibleVersion: () => void;
 };
 
 type PersistedAppState = Pick<
@@ -101,6 +139,9 @@ type PersistedAppState = Pick<
   | 'bibleVerseHighlights'
   | 'currentPlan'
   | 'theme'
+  | 'focusedMode'
+  | 'pendingInviteSetup'
+  | 'pendingBibleVersion'
 >;
 
 const DEFAULT_SELECTED_BOOK: SelectedBibleBook = {
@@ -121,6 +162,9 @@ const DEFAULT_PERSISTED_STATE: PersistedAppState = {
   bibleVerseHighlights: {},
   currentPlan: null,
   theme: 'system',
+  focusedMode: {},
+  pendingInviteSetup: null,
+  pendingBibleVersion: null,
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -278,6 +322,68 @@ const normalizeSavedBibleVersions = (
   );
 };
 
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim().length > 0;
+
+const toRevision = (value: unknown) =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : 0;
+
+const normalizeFocusedMode = (value: unknown): Record<string, FocusedModeSettings> => {
+  if (!isRecord(value)) return {};
+
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([userId, entry]) => {
+      if (!isNonEmptyString(userId) || !isRecord(entry)) return [];
+      const revision = toRevision(entry.revision);
+      const server = isRecord(entry.server)
+        ? {
+            enabled: entry.server.enabled === true,
+            progressId: isNonEmptyString(entry.server.progressId) ? entry.server.progressId : null,
+          }
+        : null;
+
+      return [
+        [
+          userId,
+          {
+            enabled: entry.enabled === true,
+            progressId: isNonEmptyString(entry.progressId) ? entry.progressId : null,
+            revision,
+            syncedRevision: Math.min(toRevision(entry.syncedRevision), revision),
+            server,
+          },
+        ],
+      ];
+    }),
+  );
+};
+
+const normalizePendingInviteSetup = (value: unknown): PendingInviteSetup | null => {
+  if (!isRecord(value) || !isNonEmptyString(value.groupId)) return null;
+  const focusedMode = value.focusedMode === true;
+  const versionId = normalizeInviteVersionId(value.versionId);
+  if (!focusedMode && !versionId) return null;
+
+  return {
+    groupId: value.groupId,
+    focusedMode,
+    versionId,
+    savedAt: isNonEmptyString(value.savedAt) ? value.savedAt : new Date(0).toISOString(),
+  };
+};
+
+const normalizePendingBibleVersion = (value: unknown): PendingBibleVersion | null => {
+  if (!isRecord(value) || !isNonEmptyString(value.userId)) return null;
+  const versionId = normalizeInviteVersionId(value.versionId);
+  if (!versionId) return null;
+
+  return {
+    userId: value.userId,
+    versionId,
+    savedAt: isNonEmptyString(value.savedAt) ? value.savedAt : new Date(0).toISOString(),
+  };
+};
+
 const normalizeBibleVerseHighlights = (value: unknown): Record<string, BibleVerseHighlight> => {
   if (!isRecord(value)) {
     return {};
@@ -326,6 +432,9 @@ const partializeAppState = (state: AppState): PersistedAppState => ({
   bibleVerseHighlights: state.bibleVerseHighlights,
   currentPlan: state.currentPlan,
   theme: state.theme,
+  focusedMode: state.focusedMode,
+  pendingInviteSetup: state.pendingInviteSetup,
+  pendingBibleVersion: state.pendingBibleVersion,
 });
 
 const migrateAppState = (persistedState: unknown): PersistedAppState => {
@@ -356,6 +465,9 @@ const migrateAppState = (persistedState: unknown): PersistedAppState => {
       ? persistedState.currentPlan
       : DEFAULT_PERSISTED_STATE.currentPlan,
     theme: isThemeMode(persistedState.theme) ? persistedState.theme : DEFAULT_PERSISTED_STATE.theme,
+    focusedMode: normalizeFocusedMode(persistedState.focusedMode),
+    pendingInviteSetup: normalizePendingInviteSetup(persistedState.pendingInviteSetup),
+    pendingBibleVersion: normalizePendingBibleVersion(persistedState.pendingBibleVersion),
   };
 };
 
@@ -435,6 +547,61 @@ export const useAppStore = create<AppState>()(
       theme: DEFAULT_PERSISTED_STATE.theme,
       setTheme: (theme) => set({ theme }),
 
+      focusedMode: DEFAULT_PERSISTED_STATE.focusedMode,
+      updateFocusedMode: (userId, patch) =>
+        set((state) => {
+          const current = state.focusedMode[userId] ?? DEFAULT_FOCUSED_MODE_SETTINGS;
+          const next = { ...current, ...patch };
+          if (next.enabled === current.enabled && next.progressId === current.progressId) {
+            return state;
+          }
+          next.revision = current.revision + 1;
+          return { focusedMode: { ...state.focusedMode, [userId]: next } };
+        }),
+      applyRemoteFocusedMode: (userId, remote) =>
+        set((state) => {
+          const current = state.focusedMode[userId] ?? DEFAULT_FOCUSED_MODE_SETTINGS;
+          const unsent = current.revision !== current.syncedRevision;
+          if (
+            sameFocusedModeValues(current.server, remote) &&
+            (unsent || sameFocusedModeValues(current, remote))
+          ) {
+            return state;
+          }
+          return {
+            focusedMode: {
+              ...state.focusedMode,
+              // Unsent local edits win; only the server copy is refreshed.
+              [userId]: unsent
+                ? { ...current, server: remote }
+                : { ...current, ...remote, server: remote },
+            },
+          };
+        }),
+      markFocusedModeSynced: (userId, revision, sent) =>
+        set((state) => {
+          const current = state.focusedMode[userId];
+          if (!current || current.syncedRevision >= revision) return state;
+          return {
+            focusedMode: {
+              ...state.focusedMode,
+              [userId]: {
+                ...current,
+                syncedRevision: Math.min(revision, current.revision),
+                server: sent,
+              },
+            },
+          };
+        }),
+
+      pendingInviteSetup: DEFAULT_PERSISTED_STATE.pendingInviteSetup,
+      setPendingInviteSetup: (pendingInviteSetup) => set({ pendingInviteSetup }),
+      clearPendingInviteSetup: () => set({ pendingInviteSetup: null }),
+
+      pendingBibleVersion: DEFAULT_PERSISTED_STATE.pendingBibleVersion,
+      setPendingBibleVersion: (pendingBibleVersion) => set({ pendingBibleVersion }),
+      clearPendingBibleVersion: () => set({ pendingBibleVersion: null }),
+
       version: DEFAULT_PERSISTED_STATE.version,
       setVersion: (version) => set({ version }),
       bibleVersionStates: DEFAULT_PERSISTED_STATE.bibleVersionStates,
@@ -475,7 +642,7 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'app-storage',
-      version: 6,
+      version: 7,
       storage: createJSONStorage(() => AsyncStorage),
       migrate: (persistedState) => migrateAppState(persistedState),
       merge: (persistedState, currentState) => ({

@@ -3,6 +3,8 @@ import { useFetchDevotionalPlanById } from '@/src/hooks/useDevotionalPlans';
 import { usePlanRating } from '@/src/hooks/usePlanReactions';
 import PlanCompleteScreen from '@/src/screens/PlanCompleteScreen';
 import PlanUnavailable from '@/src/components/PlanUnavailable';
+import { useFocusedMode } from '@/src/hooks/useFocusedMode';
+import { getFocusedHomeHref } from '@/src/lib/focusedMode';
 import { useAuth } from '@/src/state/AuthContext';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -13,6 +15,8 @@ export default function PlanComplete() {
   const { planId } = useLocalSearchParams<{ planId?: string | string[] }>();
   const resolvedPlanId = Array.isArray(planId) ? planId[0] : planId;
   const router = useRouter();
+  // In focused mode a finished plan stays the app's only screen.
+  const { progressId: focusedProgressId } = useFocusedMode();
   const { session } = useAuth();
   const userId = session?.user?.id;
   const { data: plan } = useFetchDevotionalPlanById(resolvedPlanId ?? '');
@@ -36,6 +40,12 @@ export default function PlanComplete() {
 
   if (plan === null) return <PlanUnavailable />;
 
+  // The finished plan is usually right behind this screen.
+  const goBackToPlan = () => {
+    if (router.canGoBack()) router.back();
+    else if (focusedProgressId) router.replace(getFocusedHomeHref(focusedProgressId));
+  };
+
   return (
     <PlanCompleteScreen
       plan={plan}
@@ -44,13 +54,15 @@ export default function PlanComplete() {
       currentRating={currentRating}
       ratingLoading={ratingLoading}
       ratingSaving={ratingSaving}
-      onBack={() => router.back()}
-      onFindMorePlans={() =>
+      onBack={goBackToPlan}
+      focusedMode={!!focusedProgressId}
+      onBackToPlan={goBackToPlan}
+      onFindMorePlans={() => {
         router.replace({
           pathname: '/app/(tabs)/PlansTab',
           params: { section: 'find-plans' },
-        })
-      }
+        });
+      }}
       onRate={ratePlan}
       onShare={async () => {
         const content = t('completedShare', {

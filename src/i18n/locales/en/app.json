@@ -218,5 +218,16 @@
   "prayerNotificationMissingDetails": "This prayer encouragement is missing details and cannot be opened right now.",
   "addReaction": "Add reaction",
   "reactWith": "React with {{emoji}}",
-  "removeReaction": "Remove {{emoji}} reaction"
+  "removeReaction": "Remove {{emoji}} reaction",
+  "appExperience": "App experience",
+  "focusedMode": "Focused Mode",
+  "focusedModeHint": "Show only your selected reading plan.",
+  "focusedReadingPlan": "Focused reading plan",
+  "focusedPlanNone": "None",
+  "inviteVersionDownloadTitle": "Download {{version}}?",
+  "inviteVersionDownloadMessage": "This plan invite uses the {{label}} Bible. Downloading it uses {{size}} of data and storage.",
+  "inviteVersionDownloadMessageNoSize": "This plan invite uses the {{label}} Bible. It needs to be downloaded to your phone.",
+  "inviteVersionDownloadFailedTitle": "Couldn't download {{version}}",
+  "inviteVersionDownloadFailedMessage": "Check your connection and try again. You can also download it later from Bible versions.",
+  "notNow": "Not now"
 }

@@ -218,5 +218,16 @@
   "prayerNotificationMissingDetails": "Faltam dados neste encorajamento de oração e não é possível abri-lo agora.",
   "addReaction": "Adicionar reação",
   "reactWith": "Reagir com {{emoji}}",
-  "removeReaction": "Remover a reação {{emoji}}"
+  "removeReaction": "Remover a reação {{emoji}}",
+  "appExperience": "Experiência do app",
+  "focusedMode": "Modo foco",
+  "focusedModeHint": "Mostra apenas o plano de leitura que você escolheu.",
+  "focusedReadingPlan": "Plano de leitura em foco",
+  "focusedPlanNone": "Nenhum",
+  "inviteVersionDownloadTitle": "Baixar {{version}}?",
+  "inviteVersionDownloadMessage": "Este convite de plano usa a Bíblia {{label}}. Baixá-la usa {{size}} de dados e armazenamento.",
+  "inviteVersionDownloadMessageNoSize": "Este convite de plano usa a Bíblia {{label}}. Ela precisa ser baixada no seu telefone.",
+  "inviteVersionDownloadFailedTitle": "Não foi possível baixar {{version}}",
+  "inviteVersionDownloadFailedMessage": "Verifique sua conexão e tente novamente. Você também pode baixá-la depois em Versões da Bíblia.",
+  "notNow": "Agora não"
 }

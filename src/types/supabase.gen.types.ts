@@ -1388,6 +1388,8 @@ export type Database = {
           device_os_version: string | null;
           email: string;
           expo_push_token: string | null;
+          focused_mode: boolean;
+          focused_progress_id: string | null;
           first_name: string;
           id: string;
           last_name: string;
@@ -1412,6 +1414,8 @@ export type Database = {
           device_os_version?: string | null;
           email: string;
           expo_push_token?: string | null;
+          focused_mode?: boolean;
+          focused_progress_id?: string | null;
           first_name: string;
           id: string;
           last_name: string;
@@ -1436,6 +1440,8 @@ export type Database = {
           device_os_version?: string | null;
           email?: string;
           expo_push_token?: string | null;
+          focused_mode?: boolean;
+          focused_progress_id?: string | null;
           first_name?: string;
           id?: string;
           last_name?: string;
@@ -1452,6 +1458,13 @@ export type Database = {
             columns: ['church_id'];
             isOneToOne: false;
             referencedRelation: 'churches';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'profiles_focused_progress_id_fkey';
+            columns: ['focused_progress_id'];
+            isOneToOne: false;
+            referencedRelation: 'plan_progress';
             referencedColumns: ['id'];
           },
         ];

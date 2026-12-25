@@ -26,6 +26,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import LoadingSpinner from '@/src/components/LoadingSpinner';
 import { usePlanGroup, usePlanGroupMembers } from '@/src/hooks/usePlanGroup';
+import { useFocusedMode, useFocusedModeNavigation } from '@/src/hooks/useFocusedMode';
 import PlanProgressScreen from '@/src/screens/PlanProgressScreen';
 import { DayItemsProgress, DayItemType } from '@/src/types/types';
 import {
@@ -50,6 +51,10 @@ export default function PlanProgress() {
   const qc = useQueryClient();
   const { clearReflectAndShareRequest, reflectAndShareRequest, setMissedDays } = useAppStore();
   const { session, loading: sessionLoading } = useAuth();
+  const focused = useFocusedMode();
+  const { openFullApp } = useFocusedModeNavigation();
+  // In focused mode this plan is the app's only screen: nothing sits behind it.
+  const isFocusedHome = !!focused.progressId && focused.progressId === progressIdParam;
   const { planProgressQuery } = usePlanProgress(
     progressIdParam as string,
     session?.user?.id as string,
@@ -317,8 +322,16 @@ export default function PlanProgress() {
 
   if (!planProgress || !days || !plan) {
     return (
-      <View className="flex-1 justify-center items-center">
-        <Text>{t('planNotFound')}</Text>
+      <View className="flex-1 justify-center items-center px-6">
+        <Text className="dark:text-white">{t('planNotFound')}</Text>
+        {focused.enabled ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            className="mt-5 rounded-full bg-black px-5 py-3 dark:bg-white"
+            onPress={() => openFullApp()}>
+            <Text className="font-semibold text-white dark:text-black">{t('switchToFullApp')}</Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
     );
   }
@@ -332,6 +345,7 @@ export default function PlanProgress() {
           headerStyle: {
             backgroundColor: colorScheme === 'dark' ? '#000' : '#fff',
           },
+          ...(isFocusedHome ? { headerBackVisible: false, gestureEnabled: false } : {}),
           headerRight: () => (
             <TouchableOpacity
               accessibilityRole="button"
@@ -454,22 +468,44 @@ export default function PlanProgress() {
               </TouchableOpacity>
             )}
 
-            <TouchableOpacity
-              disabled={stopPlanProgressMutation.isPending}
-              className={`flex-row items-center px-4 py-3 ${
-                stopPlanProgressMutation.isPending ? 'opacity-60' : ''
-              }`}
-              onPress={() => {
-                setMenuVisible(false);
-                handleStopPlanPress();
-              }}>
-              {stopPlanProgressMutation.isPending ? (
-                <ActivityIndicator size="small" color="#dc2626" />
-              ) : (
-                <Ionicons name="trash-outline" size={22} color="#dc2626" />
-              )}
-              <Text className="ml-3 text-base font-semibold text-red-600">{t('stopPlan')}</Text>
-            </TouchableOpacity>
+            {/* Focused Mode hides the Profile tab, so Settings is reached from here instead. */}
+            {isFocusedHome ? (
+              <TouchableOpacity
+                onPress={() => {
+                  setMenuVisible(false);
+                  router.push('/app/settings');
+                }}
+                className="flex-row items-center px-4 py-3">
+                <Ionicons
+                  name="settings-outline"
+                  size={22}
+                  color={colorScheme === 'dark' ? '#fff' : '#000'}
+                />
+                <Text className="ml-3 text-base font-semibold text-black dark:text-white">
+                  {t('settings', { ns: 'app' })}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+
+            {/* Stopping the plan would leave focused mode with nothing to show. */}
+            {!isFocusedHome ? (
+              <TouchableOpacity
+                disabled={stopPlanProgressMutation.isPending}
+                className={`flex-row items-center px-4 py-3 ${
+                  stopPlanProgressMutation.isPending ? 'opacity-60' : ''
+                }`}
+                onPress={() => {
+                  setMenuVisible(false);
+                  handleStopPlanPress();
+                }}>
+                {stopPlanProgressMutation.isPending ? (
+                  <ActivityIndicator size="small" color="#dc2626" />
+                ) : (
+                  <Ionicons name="trash-outline" size={22} color="#dc2626" />
+                )}
+                <Text className="ml-3 text-base font-semibold text-red-600">{t('stopPlan')}</Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
         </View>
       </Modal>

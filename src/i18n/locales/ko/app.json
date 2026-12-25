@@ -218,5 +218,16 @@
   "prayerNotificationMissingDetails": "이 기도 격려에는 필요한 정보가 없어 지금은 열 수 없습니다.",
   "addReaction": "반응 추가",
   "reactWith": "{{emoji}}(으)로 반응하기",
-  "removeReaction": "{{emoji}} 반응 취소"
+  "removeReaction": "{{emoji}} 반응 취소",
+  "appExperience": "앱 사용 방식",
+  "focusedMode": "집중 모드",
+  "focusedModeHint": "선택한 읽기 플랜만 표시합니다.",
+  "focusedReadingPlan": "집중 읽기 플랜",
+  "focusedPlanNone": "없음",
+  "inviteVersionDownloadTitle": "{{version}}을(를) 다운로드할까요?",
+  "inviteVersionDownloadMessage": "이 플랜 초대는 {{label}} 성경을 사용합니다. 다운로드하면 데이터와 저장 공간을 {{size}} 사용합니다.",
+  "inviteVersionDownloadMessageNoSize": "이 플랜 초대는 {{label}} 성경을 사용합니다. 휴대전화에 다운로드해야 합니다.",
+  "inviteVersionDownloadFailedTitle": "{{version}}을(를) 다운로드할 수 없습니다",
+  "inviteVersionDownloadFailedMessage": "연결 상태를 확인하고 다시 시도하세요. 나중에 성경 역본에서 다운로드할 수도 있습니다.",
+  "notNow": "나중에"
 }

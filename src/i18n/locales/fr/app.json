@@ -218,5 +218,16 @@
   "prayerNotificationMissingDetails": "Cet encouragement à la prière ne contient pas assez de détails pour être ouvert pour le moment.",
   "addReaction": "Ajouter une réaction",
   "reactWith": "Réagir avec {{emoji}}",
-  "removeReaction": "Retirer la réaction {{emoji}}"
+  "removeReaction": "Retirer la réaction {{emoji}}",
+  "appExperience": "Expérience de l'app",
+  "focusedMode": "Mode concentration",
+  "focusedModeHint": "Affiche uniquement le plan de lecture choisi.",
+  "focusedReadingPlan": "Plan de lecture ciblé",
+  "focusedPlanNone": "Aucun",
+  "inviteVersionDownloadTitle": "Télécharger {{version}} ?",
+  "inviteVersionDownloadMessage": "Cette invitation au plan utilise la Bible {{label}}. Son téléchargement utilise {{size}} de données et de stockage.",
+  "inviteVersionDownloadMessageNoSize": "Cette invitation au plan utilise la Bible {{label}}. Elle doit être téléchargée sur votre téléphone.",
+  "inviteVersionDownloadFailedTitle": "Impossible de télécharger {{version}}",
+  "inviteVersionDownloadFailedMessage": "Vérifiez votre connexion et réessayez. Vous pouvez aussi la télécharger plus tard depuis Versions de la Bible.",
+  "notNow": "Pas maintenant"
 }

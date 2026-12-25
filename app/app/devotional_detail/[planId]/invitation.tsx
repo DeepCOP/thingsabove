@@ -1,11 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/src/components/LoadingSpinner';
+import { useFocusedModeNavigation } from '@/src/hooks/useFocusedMode';
 import { useAcceptPlanInvite, useDeclinePlanInvite } from '@/src/hooks/useInviteFriends';
 import { usePlanGroupInvitation, usePlanGroupInvitationMembers } from '@/src/hooks/usePlanGroup';
 import { useMyPlanProgressPlans } from '@/src/hooks/usePlanProgress';
 import dayjs, { formatShortDate } from '@/src/lib/dayjs';
 import PlanInvitationScreen from '@/src/screens/PlanInvitationScreen';
 import { useAuth } from '@/src/state/AuthContext';
+import { useBible } from '@/src/state/BibleContext';
+import { useAppStore } from '@/src/state/useAppStore';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Href, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
@@ -25,6 +28,16 @@ export default function PlanInvitation() {
   const acceptMutation = useAcceptPlanInvite(groupId, planId, session?.user?.id);
   const declineMutation = useDeclinePlanInvite(groupId, session?.user?.id);
   const myPlanProgressPlansQuery = useMyPlanProgressPlans(session?.user?.id);
+  const { openFocusedPlan } = useFocusedModeNavigation();
+
+  const pendingInviteSetup = useAppStore((state) =>
+    state.pendingInviteSetup?.groupId === groupId ? state.pendingInviteSetup : null,
+  );
+  const { versions } = useBible();
+  const inviteVersionLabel = pendingInviteSetup?.versionId
+    ? (versions.find((version) => version.id === pendingInviteSetup.versionId)?.shortLabel ??
+      pendingInviteSetup.versionId)
+    : undefined;
 
   const planGroupQuery = usePlanGroupInvitation(groupId);
   const planGroupMembersQuery = usePlanGroupInvitationMembers(groupId);
@@ -34,6 +47,25 @@ export default function PlanInvitation() {
   const existingProgress = myPlanProgressPlansQuery.data?.find(
     (progress) => progress.group_id === groupId && progress.plan_id === planId,
   );
+  /** Applies the link's options; returns whether the link asks for focused mode. */
+  const applyInviteSetup = () => {
+    const userId = session?.user?.id;
+    const { pendingInviteSetup: setup, ...store } = useAppStore.getState();
+
+    if (!userId || !setup || setup.groupId !== groupId) return false;
+
+    if (setup.versionId) {
+      store.setPendingBibleVersion({
+        userId,
+        versionId: setup.versionId,
+        savedAt: new Date().toISOString(),
+      });
+    }
+
+    store.clearPendingInviteSetup();
+    return setup.focusedMode;
+  };
+
   const handleLeaveInvitation = () => {
     if (router.canGoBack()) {
       router.back();
@@ -119,6 +151,8 @@ export default function PlanInvitation() {
         isAccepting={acceptMutation.isPending}
         isDeclining={declineMutation.isPending}
         isContinuing={myPlanProgressPlansQuery.isLoading}
+        opensInFocusedMode={!!pendingInviteSetup?.focusedMode}
+        inviteBibleVersionLabel={inviteVersionLabel}
         onAccept={() => {
           if (isGuest) {
             router.push({
@@ -139,6 +173,11 @@ export default function PlanInvitation() {
             {
               onSuccess: (progress) => {
                 if (!progress) return;
+                if (applyInviteSetup()) {
+                  openFocusedPlan(progress.id);
+                  return;
+                }
+
                 router.replace({
                   pathname: '/app/plan_progress/[progressId]',
                   params: { progressId: progress.id },
@@ -150,6 +189,11 @@ export default function PlanInvitation() {
         onContinue={
           existingProgress?.progress_id
             ? () => {
+                if (applyInviteSetup()) {
+                  openFocusedPlan(existingProgress.progress_id);
+                  return;
+                }
+
                 router.push({
                   pathname: '/app/plan_progress/[progressId]',
                   params: { progressId: existingProgress.progress_id },
@@ -158,6 +202,10 @@ export default function PlanInvitation() {
             : undefined
         }
         onDecline={() => {
+          if (pendingInviteSetup) {
+            useAppStore.getState().clearPendingInviteSetup();
+          }
+
           if (isGuest) {
             handleLeaveInvitation();
             return;

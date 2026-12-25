@@ -1,14 +1,27 @@
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import React from 'react';
 import { useColorScheme } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import FocusedNoPlan from '@/src/components/FocusedNoPlan';
+import { useFocusedMode } from '@/src/hooks/useFocusedMode';
+import { getFocusedHomeHref } from '@/src/lib/focusedMode';
 
 export default function TabLayout() {
   const { t } = useTranslation('app');
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
+  const focused = useFocusedMode();
+
+  if (focused.progressId) {
+    return <Redirect href={getFocusedHomeHref(focused.progressId)} />;
+  }
+
+  if (focused.enabled) {
+    return <FocusedNoPlan />;
+  }
 
   return (
     <>

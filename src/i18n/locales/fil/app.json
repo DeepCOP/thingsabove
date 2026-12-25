@@ -218,5 +218,16 @@
   "prayerNotificationMissingDetails": "Kulang ang detalye ng pampalakas-loob na ito sa panalangin kaya hindi ito mabuksan sa ngayon.",
   "addReaction": "Magdagdag ng reaksyon",
   "reactWith": "Mag-react gamit ang {{emoji}}",
-  "removeReaction": "Alisin ang reaksyong {{emoji}}"
+  "removeReaction": "Alisin ang reaksyong {{emoji}}",
+  "appExperience": "Karanasan sa app",
+  "focusedMode": "Focused Mode",
+  "focusedModeHint": "Ipakita lang ang napili mong reading plan.",
+  "focusedReadingPlan": "Naka-focus na reading plan",
+  "focusedPlanNone": "Wala",
+  "inviteVersionDownloadTitle": "I-download ang {{version}}?",
+  "inviteVersionDownloadMessage": "Gumagamit ang imbitasyong ito sa plan ng Bibliyang {{label}}. Gagamit ang pag-download nito ng {{size}} na data at storage.",
+  "inviteVersionDownloadMessageNoSize": "Gumagamit ang imbitasyong ito sa plan ng Bibliyang {{label}}. Kailangan itong i-download sa iyong phone.",
+  "inviteVersionDownloadFailedTitle": "Hindi ma-download ang {{version}}",
+  "inviteVersionDownloadFailedMessage": "Suriin ang iyong koneksyon at subukang muli. Puwede mo rin itong i-download mamaya sa Mga bersyon ng Bibliya.",
+  "notNow": "Hindi muna"
 }
