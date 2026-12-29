@@ -88,6 +88,7 @@ const getDeleteAccountReferenceCounts = (
     getReferenceCount(supabase, 'friends', 'receiver_id', userId),
     getReferenceCount(supabase, 'plan_groups', 'created_by', userId),
     getReferenceCount(supabase, 'plan_group_members', 'user_id', userId),
+    getReferenceCount(supabase, 'plan_group_removed_members', 'user_id', userId),
     getReferenceCount(supabase, 'plan_progress', 'user_id', userId),
     getReferenceCount(supabase, 'day_items_progress', 'user_id', userId),
     getReferenceCount(supabase, 'comments', 'user_id', userId),

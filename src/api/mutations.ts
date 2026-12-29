@@ -244,6 +244,22 @@ export const inviteFriendsToPlanGroup = async ({
   if (error) throw error;
 };
 
+/** Owner only. The removed person cannot rejoin this group. */
+export const removePlanGroupMember = async ({
+  groupId,
+  userId,
+}: {
+  groupId: string;
+  userId: string;
+}) => {
+  const { error } = await supabase.rpc('remove_plan_group_member', {
+    p_group_id: groupId,
+    p_user_id: userId,
+  });
+
+  if (error) throw error;
+};
+
 export const acceptPlanGroupInvite = async ({
   group_id,
   plan_id,
