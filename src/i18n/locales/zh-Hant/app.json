@@ -229,5 +229,8 @@
   "inviteVersionDownloadMessageNoSize": "此計畫邀請使用 {{label}} 聖經。需要將其下載到你的手機。",
   "inviteVersionDownloadFailedTitle": "無法下載 {{version}}",
   "inviteVersionDownloadFailedMessage": "請檢查網路連線後重試。你也可以稍後在聖經譯本中下載。",
-  "notNow": "以後再說"
+  "notNow": "以後再說",
+  "updateReadyTitle": "更新已就緒",
+  "updateReadyMessage": "重新啟動以取得最新版本。",
+  "updateRestart": "重新啟動"
 }

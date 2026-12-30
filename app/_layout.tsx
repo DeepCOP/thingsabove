@@ -23,6 +23,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import UpdateReadyBanner from '@/src/components/UpdateReadyBanner';
 import { useFriends, usePendingFriendRequests } from '@/src/hooks/useFriends';
 import { useLastSeenTracker } from '@/src/hooks/useLastSeen';
 import { useNotifications } from '@/src/hooks/useNotifications';
@@ -170,6 +171,7 @@ function RootLayoutContent() {
         <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
         <Stack.Screen name="app" options={{ headerShown: false }} />
       </Stack>
+      <UpdateReadyBanner />
     </>
   );
 }

@@ -229,5 +229,8 @@
   "inviteVersionDownloadMessageNoSize": "Este convite de plano usa a Bíblia {{label}}. Ela precisa ser baixada no seu telefone.",
   "inviteVersionDownloadFailedTitle": "Não foi possível baixar {{version}}",
   "inviteVersionDownloadFailedMessage": "Verifique sua conexão e tente novamente. Você também pode baixá-la depois em Versões da Bíblia.",
-  "notNow": "Agora não"
+  "notNow": "Agora não",
+  "updateReadyTitle": "Atualização pronta",
+  "updateReadyMessage": "Reinicie para obter a versão mais recente.",
+  "updateRestart": "Reiniciar"
 }

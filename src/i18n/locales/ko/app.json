@@ -229,5 +229,8 @@
   "inviteVersionDownloadMessageNoSize": "이 플랜 초대는 {{label}} 성경을 사용합니다. 휴대전화에 다운로드해야 합니다.",
   "inviteVersionDownloadFailedTitle": "{{version}}을(를) 다운로드할 수 없습니다",
   "inviteVersionDownloadFailedMessage": "연결 상태를 확인하고 다시 시도하세요. 나중에 성경 역본에서 다운로드할 수도 있습니다.",
-  "notNow": "나중에"
+  "notNow": "나중에",
+  "updateReadyTitle": "업데이트 준비 완료",
+  "updateReadyMessage": "최신 버전을 사용하려면 다시 시작하세요.",
+  "updateRestart": "다시 시작"
 }

@@ -229,5 +229,8 @@
   "inviteVersionDownloadMessageNoSize": "Mwaliko huu wa mpango unatumia Biblia ya {{label}}. Inahitaji kupakuliwa kwenye simu yako.",
   "inviteVersionDownloadFailedTitle": "Imeshindwa kupakua {{version}}",
   "inviteVersionDownloadFailedMessage": "Angalia muunganisho wako kisha ujaribu tena. Unaweza pia kuipakua baadaye kutoka Matoleo ya Biblia.",
-  "notNow": "Si sasa"
+  "notNow": "Si sasa",
+  "updateReadyTitle": "Sasisho liko tayari",
+  "updateReadyMessage": "Anzisha upya ili upate toleo jipya zaidi.",
+  "updateRestart": "Anzisha upya"
 }

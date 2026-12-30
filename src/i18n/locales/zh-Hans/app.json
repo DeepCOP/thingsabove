@@ -229,5 +229,8 @@
   "inviteVersionDownloadMessageNoSize": "此计划邀请使用 {{label}} 圣经。需要将其下载到你的手机。",
   "inviteVersionDownloadFailedTitle": "无法下载 {{version}}",
   "inviteVersionDownloadFailedMessage": "请检查网络连接后重试。你也可以稍后在圣经译本中下载。",
-  "notNow": "以后再说"
+  "notNow": "以后再说",
+  "updateReadyTitle": "更新已就绪",
+  "updateReadyMessage": "重新启动以获取最新版本。",
+  "updateRestart": "重新启动"
 }
