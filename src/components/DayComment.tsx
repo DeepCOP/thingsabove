@@ -103,19 +103,23 @@ const DayCommentsFooter = memo(function DayCommentsFooter({
             onChangeText={setText}
             placeholder={inputPlaceholder}
             placeholderTextColor="#999"
-            className="flex-1 min-h-[48px] max-h-[74px] px-4 py-3 leading-5 rounded-2xl bg-gray-100 dark:bg-neutral-900 dark:text-white"
+            className="flex-1 min-h-[48px] max-h-[124px] px-4 py-3 leading-5 rounded-2xl bg-gray-100 dark:bg-neutral-900 dark:text-white"
           />
 
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={editingCommentId ? t('save') : t('send')}
             disabled={!text.trim() || isSubmitting}
             onPress={onSubmit}
-            className="rounded-full bg-black px-4 py-3 dark:bg-white">
+            className="h-12 w-12 items-center justify-center rounded-full bg-black dark:bg-white">
             {isSubmitting ? (
               <LoadingSpinner size="small" />
             ) : (
-              <Text className="text-white dark:text-black">
-                {editingCommentId ? t('save') : t('send')}
-              </Text>
+              <Ionicons
+                name={editingCommentId ? 'checkmark' : 'send'}
+                size={20}
+                color={colorScheme === 'dark' ? '#000' : '#fff'}
+              />
             )}
           </TouchableOpacity>
         </View>
@@ -148,8 +152,8 @@ const DayCommentsBottomSheet = forwardRef<BottomSheet, Props>(
     const inputPlaceholder = inputPlaceholderProp ?? t('shareThoughts');
     const emptyMessage = emptyMessageProp ?? t('emptyComments');
     const snapPoints = useMemo(() => ['80%'], []);
-    const EditingComposerInset = 160;
-    const DefaultComposerInset = 116;
+    const EditingComposerInset = 210;
+    const DefaultComposerInset = 166;
     const colorScheme = useColorScheme();
     const [text, setText] = useState('');
     const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
