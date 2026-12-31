@@ -46,7 +46,7 @@ export function useRemovePlanGroupMember(groupId: string) {
   return useMutation({
     mutationFn: async (userId: string) => await removePlanGroupMember({ groupId, userId }),
     // Returned so the row stays busy until the list no longer shows the person.
-    onSuccess: () =>
+    onSettled: () =>
       Promise.all([
         qc.invalidateQueries({ queryKey: ['plan_group_members', groupId] }),
         qc.invalidateQueries({ queryKey: ['plan_group_invitation_members', groupId] }),

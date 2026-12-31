@@ -236,6 +236,7 @@ export default function NotificationsTab() {
         });
         return;
       }
+      case NOTIFICATION_TYPES.PLAN_GROUP_REMOVED:
       case NOTIFICATION_TYPES.AI_NOTIFICATION:
         setSelectedMessageNotification(item);
         return;

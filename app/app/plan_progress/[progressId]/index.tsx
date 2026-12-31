@@ -67,6 +67,7 @@ export default function PlanProgress() {
   const planGroupQuery = usePlanGroup(planProgressQuery.data?.group_id ?? '');
   const planProgress = planProgressQuery.data;
   const isGroupOwner = !!session?.user?.id && planGroupQuery.data?.created_by === session.user.id;
+  const isPlanGone = planProgressQuery.data === null;
   const days = daysQuery.data;
   const groupMemberIds = useMemo(
     () => planGroupMembersQuery.data?.map((member) => member.user_id).filter(Boolean) ?? [],
@@ -226,6 +227,11 @@ export default function PlanProgress() {
     });
   }, [planProgress, currentDayData, plan, planStartDate, today.valueOf(), days]);
 
+  useEffect(() => {
+    if (!isPlanGone) return;
+    void qc.invalidateQueries({ queryKey: ['my_plan_progress_plans', session?.user?.id] });
+  }, [isPlanGone, qc, session?.user?.id]);
+
   function handleItemPress(item: DayItemsProgress) {
     router.push({
       pathname: `/app/devotional_detail/[planId]/[dayId]/[itemId]`,
@@ -318,6 +324,35 @@ export default function PlanProgress() {
 
   if (planProgressQuery.isLoading || daysQuery.isLoading || planQuery.isLoading || sessionLoading) {
     return <LoadingSpinner />;
+  }
+
+  if (isPlanGone) {
+    return (
+      <View className="flex-1 items-center justify-center bg-white px-8 dark:bg-black">
+        <Stack.Screen options={{ title: t('planProgress') }} />
+        <Text className="text-center text-xl font-bold text-gray-900 dark:text-white">
+          {t('planGoneTitle')}
+        </Text>
+        <Text className="mt-2 text-center text-base text-gray-600 dark:text-gray-400">
+          {t('planGoneMessage')}
+        </Text>
+        <TouchableOpacity
+          accessibilityRole="button"
+          className="mt-6 rounded-full bg-black px-6 py-3 dark:bg-white"
+          onPress={() =>
+            focused.enabled
+              ? openFullApp()
+              : router.replace({
+                  pathname: '/app/(tabs)/PlansTab',
+                  params: { section: 'my-plans' },
+                })
+          }>
+          <Text className="font-semibold text-white dark:text-black">
+            {focused.enabled ? t('switchToFullApp') : t('goToMyPlans')}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
   }
 
   if (!planProgress || !days || !plan) {

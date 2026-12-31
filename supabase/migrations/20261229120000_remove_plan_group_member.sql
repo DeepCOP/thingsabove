@@ -61,7 +61,7 @@ $$;
 
 drop trigger if exists reject_removed_member on public.plan_group_members;
 create trigger reject_removed_member
-before insert or update on public.plan_group_members
+before insert or update of group_id, user_id on public.plan_group_members
 for each row
 execute function public.reject_removed_plan_group_member();
 
@@ -80,12 +80,16 @@ language plpgsql
 security definer
 set search_path = pg_catalog, public
 as $$
+declare
+  v_plan_id uuid;
+  v_plan_title text;
 begin
   if auth.uid() is null then
     raise exception 'Authentication required';
   end if;
 
-  perform 1
+  select pg.plan_id
+  into v_plan_id
   from public.plan_groups pg
   where pg.id = p_group_id
     and pg.created_by = auth.uid()
@@ -97,6 +101,15 @@ begin
 
   if p_user_id = auth.uid() then
     raise exception 'The group owner cannot be removed';
+  end if;
+
+  delete from public.plan_group_members
+  where group_id = p_group_id
+    and user_id = p_user_id
+    and status = 'accepted';
+
+  if not found then
+    raise exception 'This user is not in the plan group';
   end if;
 
   insert into public.plan_group_removed_members (group_id, user_id)
@@ -114,9 +127,21 @@ begin
   where group_id = p_group_id
     and user_id = p_user_id;
 
-  delete from public.plan_group_members
-  where group_id = p_group_id
-    and user_id = p_user_id;
+  select dp.title
+  into v_plan_title
+  from public.devotional_plans dp
+  where dp.id = v_plan_id;
+
+  perform public.create_notification(
+    array[p_user_id],
+    'plan_group_removed',
+    'Removed from group plan',
+    'You were removed from the group reading ' || coalesce(v_plan_title, 'a plan') || '.',
+    jsonb_build_object(
+      'plan_id', v_plan_id,
+      'group_id', p_group_id
+    )
+  );
 end;
 $$;
 
