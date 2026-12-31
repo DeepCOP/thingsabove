@@ -5,7 +5,12 @@ import type { PlanDayComment, PlanGroupMember } from '../types/types';
 export const fetchPlanGroupByGroupId = async ({ groupId }: { groupId: string }) => {
   const { data, error } = await supabase
     .from('plan_groups')
-    .select(`*, profiles!created_by (id, first_name, last_name, avatar_url)`)
+    // Explicit columns, not *: invite_code is hidden from members by the
+    // hide_plan_group_invite_code migration, and select * would then fail.
+    .select(
+      `id, created_by, start_date, plan_id, max_members, completed_days, created_at,
+      profiles!created_by (id, first_name, last_name, avatar_url)`,
+    )
     .eq('id', groupId!)
     .single();
 

@@ -61,6 +61,8 @@ export default function PlanProgress() {
   const planGroupMembersQuery = usePlanGroupMembers(planProgressQuery.data?.group_id as string);
   const planProgress = planProgressQuery.data;
   const isGroupOwner = isPlanGroupOwner(planGroupMembersQuery.data, session?.user?.id);
+  // Solo readers invite by starting a group, which makes them its owner.
+  const canInvite = !planProgress?.group_id || isGroupOwner;
   const days = daysQuery.data;
   const groupMemberIds = useMemo(
     () => planGroupMembersQuery.data?.map((member) => member.user_id).filter(Boolean) ?? [],
@@ -419,18 +421,20 @@ export default function PlanProgress() {
 
         <View style={{ position: 'absolute', top: insets.top + 8, right: 16 }}>
           <View className="min-w-44 overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
-            <TouchableOpacity
-              onPress={handleInvitePress}
-              className="flex-row items-center justify-center rounded-full py-3 px-4">
-              <Ionicons
-                name="person-add-outline"
-                size={22}
-                color={colorScheme === 'dark' ? '#fff' : '#000'}
-              />
-              <Text className="ml-3 text-base font-semibold text-black dark:text-white">
-                {t('inviteOthers')}
-              </Text>
-            </TouchableOpacity>
+            {canInvite && (
+              <TouchableOpacity
+                onPress={handleInvitePress}
+                className="flex-row items-center justify-center rounded-full py-3 px-4">
+                <Ionicons
+                  name="person-add-outline"
+                  size={22}
+                  color={colorScheme === 'dark' ? '#fff' : '#000'}
+                />
+                <Text className="ml-3 text-base font-semibold text-black dark:text-white">
+                  {t('inviteOthers')}
+                </Text>
+              </TouchableOpacity>
+            )}
 
             {isGroupOwner && (
               <TouchableOpacity

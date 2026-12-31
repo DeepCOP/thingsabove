@@ -2,6 +2,7 @@ import LoadingSpinner from '@/src/components/LoadingSpinner';
 import {
   countPlanGroupOwners,
   isPlanGroupOwner,
+  usePlanGroup,
   usePlanGroupMembers,
   useSetPlanGroupMemberRole,
 } from '@/src/hooks/usePlanGroup';
@@ -28,6 +29,7 @@ export default function Participants() {
   const { session } = useAuth();
   const currentUserId = session?.user?.id;
 
+  const planGroupQuery = usePlanGroup(groupId as string);
   const planGroupMembersQuery = usePlanGroupMembers(groupId as string);
   const usersIds = useMemo(() => {
     return planGroupMembersQuery.data?.map((member) => member.user_id) || [];
@@ -91,7 +93,9 @@ export default function Participants() {
       progresses={usersPlanProgresses.data || []}
       refreshing={refreshing}
       onRefresh={onRefresh}
+      canInvite={canManageRoles}
       canManageRoles={canManageRoles}
+      creatorId={planGroupQuery.data?.created_by}
       ownerCount={ownerCount}
       roleUpdatePending={setRoleMutation.isPending}
       onManageMember={onManageMember}

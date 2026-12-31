@@ -80,10 +80,12 @@ $$;
 revoke all on function public.is_group_owner(uuid) from public, anon;
 grant execute on function public.is_group_owner(uuid) to authenticated;
 
--- 4. Roles change only through security definer functions --------------------
+-- 4. Membership rows change only through security definer functions ----------
 --
--- The row policies let a member update or insert their own membership row, so
--- without this guard anyone could make themselves an owner. Inside a security
+-- Section 7 removes the insert and update policies, so RLS already refuses
+-- direct writes. This guard is a second layer in case a policy is added back:
+-- app users can never set a role or rewrite a membership's identity, status
+-- or join time (joined_at decides who is promoted next). Inside a security
 -- definer function current_user is the function owner, not 'authenticated'.
 
 create or replace function public.guard_plan_group_member_role()
@@ -100,8 +102,15 @@ begin
     raise exception 'Group roles can only be changed by a group owner';
   end if;
 
-  if tg_op = 'UPDATE' and new.role is distinct from old.role then
-    raise exception 'Group roles can only be changed by a group owner';
+  if tg_op = 'UPDATE' and (
+    new.id is distinct from old.id
+    or new.group_id is distinct from old.group_id
+    or new.user_id is distinct from old.user_id
+    or new.joined_at is distinct from old.joined_at
+    or new.status is distinct from old.status
+    or new.role is distinct from old.role
+  ) then
+    raise exception 'Group memberships can only be changed through the app';
   end if;
 
   return new;
@@ -168,18 +177,11 @@ set search_path = pg_catalog, public
 as $$
 begin
   if tg_op = 'DELETE' then
-    if old.role = 'owner' then
-      perform public.ensure_plan_group_owner(old.group_id);
-    end if;
+    perform public.ensure_plan_group_owner(old.group_id);
     return old;
   end if;
 
-  -- A member was added or accepted: covers groups whose owners all left
-  -- while only pending invitees remained.
-  if new.status = 'accepted' then
-    perform public.ensure_plan_group_owner(new.group_id);
-  end if;
-
+  perform public.ensure_plan_group_owner(new.group_id);
   return new;
 end;
 $$;
@@ -207,6 +209,7 @@ set search_path = pg_catalog, public
 as $$
 declare
   v_current_role text;
+  v_created_by uuid;
 begin
   if auth.uid() is null then
     raise exception 'Authentication required';
@@ -216,17 +219,21 @@ begin
     raise exception 'Invalid group role';
   end if;
 
-  perform 1
+  if not public.is_group_owner(p_group_id) then
+    raise exception 'Only a group owner can change member roles';
+  end if;
+
+  select created_by
+  into v_created_by
   from public.plan_groups
-  where id = p_group_id
-  for no key update;
+  where id = p_group_id;
 
   if not found then
     raise exception 'Plan group not found';
   end if;
 
-  if not public.is_group_owner(p_group_id) then
-    raise exception 'Only a group owner can change member roles';
+  if p_user_id = v_created_by then
+    raise exception 'The group creator is always an owner';
   end if;
 
   select role
@@ -234,10 +241,21 @@ begin
   from public.plan_group_members
   where group_id = p_group_id
     and user_id = p_user_id
-    and status = 'accepted';
+    and status = 'accepted'
+  for update;
 
   if not found then
     raise exception 'User is not a member of this group';
+  end if;
+
+  perform 1
+  from public.plan_groups
+  where id = p_group_id
+  for no key update;
+
+  -- The caller may have been demoted while waiting for the lock.
+  if not public.is_group_owner(p_group_id) then
+    raise exception 'Only a group owner can change member roles';
   end if;
 
   if v_current_role = p_role then
@@ -267,16 +285,6 @@ grant execute on function public.set_group_member_role(uuid, uuid, text) to auth
 -- 7. Row policies: owners instead of the creator -----------------------------
 
 drop policy if exists "Plan groups: update group" on public.plan_groups;
-create policy "Plan groups: update group"
-on public.plan_groups
-for update
-using (public.is_group_owner(id));
-
-drop policy if exists "Plan groups: delete group" on public.plan_groups;
-create policy "Plan groups: delete group"
-on public.plan_groups
-for delete
-using (public.is_group_owner(id));
 
 -- No insert policy, so direct inserts are denied. The old policy let any user
 -- add themselves to any group as 'accepted', without an invitation, which
@@ -286,21 +294,23 @@ using (public.is_group_owner(id));
 drop policy if exists "Group members: join group" on public.plan_group_members;
 
 drop policy if exists "Group members: update status" on public.plan_group_members;
-create policy "Group members: update status"
-on public.plan_group_members
-for update
-using (
-  user_id = auth.uid()
-  or public.is_group_owner(group_id)
-);
 
+-- Members can leave; owners can remove anyone except the group creator.
 drop policy if exists "Group members: leave or remove" on public.plan_group_members;
 create policy "Group members: leave or remove"
 on public.plan_group_members
 for delete
 using (
   user_id = auth.uid()
-  or public.is_group_owner(group_id)
+  or (
+    public.is_group_owner(group_id)
+    and not exists (
+      select 1
+      from public.plan_groups pg
+      where pg.id = plan_group_members.group_id
+        and pg.created_by = plan_group_members.user_id
+    )
+  )
 );
 
 -- 8. Members list returns the role -------------------------------------------
@@ -355,11 +365,7 @@ as $$
     on dp.id = pg.plan_id
   where pg.id = p_group_id
     and dp.status = 'published'
-    and (
-      public.is_group_owner(pg.id)
-      or public.is_group_member(pg.id)
-      or dp.author_id = auth.uid()
-    )
+    and public.is_group_owner(pg.id)
   limit 1;
 $$;
 
@@ -374,30 +380,22 @@ set search_path = pg_catalog, public
 as $$
 declare
   v_plan_id uuid;
-  v_visibility text;
 begin
   if auth.uid() is null then
     raise exception 'Authentication required';
   end if;
 
-  select
-    pg.plan_id,
-    dp.visibility
-  into
-    v_plan_id,
-    v_visibility
+  select pg.plan_id
+  into v_plan_id
   from public.plan_groups pg
-  join public.devotional_plans dp
-    on dp.id = pg.plan_id
   where pg.id = p_group_id;
 
   if not found then
     raise exception 'Plan group not found';
   end if;
 
-  if coalesce(v_visibility, 'public') = 'private'
-     and not public.is_group_owner(p_group_id) then
-    raise exception 'Only a group owner can invite others to a private plan';
+  if not public.is_group_owner(p_group_id) then
+    raise exception 'Only group owners can invite others';
   end if;
 
   insert into plan_group_members (group_id, user_id, status)

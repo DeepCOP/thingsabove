@@ -13,7 +13,10 @@ type Props = {
   refreshing: boolean;
   onRefresh: () => void;
   onInvite: () => void;
+  canInvite?: boolean;
   canManageRoles?: boolean;
+  /** The group creator is always an owner, so their role can't be changed. */
+  creatorId?: string | null;
   ownerCount?: number;
   roleUpdatePending?: boolean;
   onManageMember?: (member: PlanGroupMember) => void;
@@ -26,7 +29,9 @@ export default function ParticipantsScreen({
   refreshing,
   onRefresh,
   onInvite,
+  canInvite = false,
   canManageRoles = false,
+  creatorId,
   ownerCount = 0,
   roleUpdatePending = false,
   onManageMember,
@@ -48,8 +53,12 @@ export default function ParticipantsScreen({
           const completed = progress?.completed_days?.length || 0;
           const percentage = (completed / Math.max(totalDays, 1)) * 100;
           const isOwner = item.role === 'owner';
-          // The last owner can't be demoted, so there's nothing to offer.
-          const canManage = canManageRoles && !!onManageMember && (!isOwner || ownerCount > 1);
+          // Nothing to offer for the creator or the last owner: neither can be demoted.
+          const canManage =
+            canManageRoles &&
+            !!onManageMember &&
+            item.user_id !== creatorId &&
+            (!isOwner || ownerCount > 1);
 
           return (
             <View className="mb-3 rounded-xl bg-gray-100 p-3 dark:bg-neutral-900">
@@ -97,13 +106,15 @@ export default function ParticipantsScreen({
         }}
       />
 
-      <TouchableOpacity
-        onPress={onInvite}
-        className="bg-black dark:bg-white py-4 rounded-full mt-4 mb-6">
-        <Text className="text-white dark:text-black text-center font-semibold">
-          {t('inviteOthers')}
-        </Text>
-      </TouchableOpacity>
+      {canInvite && (
+        <TouchableOpacity
+          onPress={onInvite}
+          className="bg-black dark:bg-white py-4 rounded-full mt-4 mb-6">
+          <Text className="text-white dark:text-black text-center font-semibold">
+            {t('inviteOthers')}
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
