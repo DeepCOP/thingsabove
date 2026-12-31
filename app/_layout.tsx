@@ -26,6 +26,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFriends, usePendingFriendRequests } from '@/src/hooks/useFriends';
 import { useLastSeenTracker } from '@/src/hooks/useLastSeen';
 import { useNotifications } from '@/src/hooks/useNotifications';
+import { useOtaUpdates } from '@/src/hooks/useOtaUpdates';
 import { useRealtimeFriends } from '@/src/hooks/useRealtimeFriends';
 import { useRealtimeNotifications } from '@/src/hooks/useRealtimeNotifications';
 import { useThemePreference } from '@/src/hooks/useThemePreference';
@@ -94,6 +95,7 @@ function RootLayoutContent() {
   useRealtimeFriends(session?.user?.id, handleFriendsNew);
 
   useLastSeenTracker();
+  useOtaUpdates();
   const [loaded] = useFonts({
     OpenSansRegular: OpenSans_400Regular,
     OpenSansSemiBold: OpenSans_600SemiBold,
