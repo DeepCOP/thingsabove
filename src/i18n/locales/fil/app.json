@@ -229,8 +229,5 @@
   "inviteVersionDownloadMessageNoSize": "Gumagamit ang imbitasyong ito sa plan ng Bibliyang {{label}}. Kailangan itong i-download sa iyong phone.",
   "inviteVersionDownloadFailedTitle": "Hindi ma-download ang {{version}}",
   "inviteVersionDownloadFailedMessage": "Suriin ang iyong koneksyon at subukang muli. Puwede mo rin itong i-download mamaya sa Mga bersyon ng Bibliya.",
-  "notNow": "Hindi muna",
-  "updateReadyTitle": "Handa na ang update",
-  "updateReadyMessage": "I-restart para makuha ang pinakabagong bersyon.",
-  "updateRestart": "I-restart"
+  "notNow": "Hindi muna"
 }

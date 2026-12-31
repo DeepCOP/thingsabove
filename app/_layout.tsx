@@ -23,10 +23,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import UpdateReadyBanner from '@/src/components/UpdateReadyBanner';
 import { useFriends, usePendingFriendRequests } from '@/src/hooks/useFriends';
 import { useLastSeenTracker } from '@/src/hooks/useLastSeen';
 import { useNotifications } from '@/src/hooks/useNotifications';
+import { useOtaUpdates } from '@/src/hooks/useOtaUpdates';
 import { useRealtimeFriends } from '@/src/hooks/useRealtimeFriends';
 import { useRealtimeNotifications } from '@/src/hooks/useRealtimeNotifications';
 import { useThemePreference } from '@/src/hooks/useThemePreference';
@@ -95,6 +95,7 @@ function RootLayoutContent() {
   useRealtimeFriends(session?.user?.id, handleFriendsNew);
 
   useLastSeenTracker();
+  useOtaUpdates();
   const [loaded] = useFonts({
     OpenSansRegular: OpenSans_400Regular,
     OpenSansSemiBold: OpenSans_600SemiBold,
@@ -171,7 +172,6 @@ function RootLayoutContent() {
         <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
         <Stack.Screen name="app" options={{ headerShown: false }} />
       </Stack>
-      <UpdateReadyBanner />
     </>
   );
 }

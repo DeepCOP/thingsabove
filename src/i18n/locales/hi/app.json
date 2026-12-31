@@ -229,8 +229,5 @@
   "inviteVersionDownloadMessageNoSize": "यह योजना आमंत्रण {{label}} बाइबल का उपयोग करता है। इसे आपके फ़ोन पर डाउनलोड करना होगा।",
   "inviteVersionDownloadFailedTitle": "{{version}} डाउनलोड नहीं हो सका",
   "inviteVersionDownloadFailedMessage": "अपना कनेक्शन जाँचें और फिर से कोशिश करें। आप इसे बाद में बाइबल संस्करणों से भी डाउनलोड कर सकते हैं।",
-  "notNow": "अभी नहीं",
-  "updateReadyTitle": "अपडेट तैयार है",
-  "updateReadyMessage": "नवीनतम संस्करण पाने के लिए रीस्टार्ट करें।",
-  "updateRestart": "रीस्टार्ट करें"
+  "notNow": "अभी नहीं"
 }

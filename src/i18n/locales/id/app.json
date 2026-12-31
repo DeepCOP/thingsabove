@@ -229,8 +229,5 @@
   "inviteVersionDownloadMessageNoSize": "Undangan rencana ini menggunakan Alkitab {{label}}. Alkitab ini perlu diunduh ke ponsel Anda.",
   "inviteVersionDownloadFailedTitle": "Tidak dapat mengunduh {{version}}",
   "inviteVersionDownloadFailedMessage": "Periksa koneksi Anda lalu coba lagi. Anda juga bisa mengunduhnya nanti dari Versi Alkitab.",
-  "notNow": "Nanti saja",
-  "updateReadyTitle": "Pembaruan siap",
-  "updateReadyMessage": "Mulai ulang untuk mendapatkan versi terbaru.",
-  "updateRestart": "Mulai ulang"
+  "notNow": "Nanti saja"
 }
