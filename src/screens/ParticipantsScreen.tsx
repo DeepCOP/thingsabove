@@ -1,8 +1,9 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTranslation } from 'react-i18next';
 import { ProgressBar } from '@/src/components/ProgressBar';
 import ProfileIdentityRow from '@/src/components/ProfileIdentityRow';
 import { PlanGroupMember, PlanProgress } from '@/src/types/types';
-import { FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Props = {
@@ -12,6 +13,11 @@ type Props = {
   refreshing: boolean;
   onRefresh: () => void;
   onInvite: () => void;
+  ownerId?: string;
+  /** The member being removed right now. */
+  removingUserId?: string;
+  /** Set only for the group owner. */
+  onRemoveMember?: (member: PlanGroupMember, name: string) => void;
 };
 
 export default function ParticipantsScreen({
@@ -21,6 +27,9 @@ export default function ParticipantsScreen({
   refreshing,
   onRefresh,
   onInvite,
+  ownerId,
+  removingUserId,
+  onRemoveMember,
 }: Props) {
   const { t } = useTranslation('plans');
   const insets = useSafeAreaInsets();
@@ -38,6 +47,10 @@ export default function ParticipantsScreen({
           const completed = progress?.completed_days?.length || 0;
           const percentage = (completed / Math.max(totalDays, 1)) * 100;
 
+          const name =
+            [item.profiles.first_name, item.profiles.last_name].filter(Boolean).join(' ').trim() ||
+            t('unknownUser', { ns: 'community' });
+
           return (
             <View className="mb-3 rounded-xl bg-gray-100 p-3 dark:bg-neutral-900">
               <View className="mb-2 flex-row items-center">
@@ -53,6 +66,20 @@ export default function ParticipantsScreen({
                   userId={item.user_id}
                 />
                 <Text className="font-semibold text-green-600">{percentage.toFixed(2)}%</Text>
+                {onRemoveMember && item.user_id !== ownerId ? (
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={t('removeMemberLabel', { name })}
+                    className="ml-2 h-10 w-10 items-center justify-center"
+                    disabled={!!removingUserId}
+                    onPress={() => onRemoveMember(item, name)}>
+                    {removingUserId === item.user_id ? (
+                      <ActivityIndicator size="small" color="#dc2626" />
+                    ) : (
+                      <Ionicons name="person-remove-outline" size={20} color="#dc2626" />
+                    )}
+                  </TouchableOpacity>
+                ) : null}
               </View>
 
               {progress && <ProgressBar percentage={percentage} />}

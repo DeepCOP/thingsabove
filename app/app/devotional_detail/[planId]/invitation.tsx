@@ -12,7 +12,7 @@ import { useAppStore } from '@/src/state/useAppStore';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Href, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
-import { Text, TouchableOpacity, View, useColorScheme } from 'react-native';
+import { Alert, Text, TouchableOpacity, View, useColorScheme } from 'react-native';
 
 export default function PlanInvitation() {
   const { t, i18n } = useTranslation('plans');
@@ -182,6 +182,10 @@ export default function PlanInvitation() {
                   pathname: '/app/plan_progress/[progressId]',
                   params: { progressId: progress.id },
                 });
+              },
+              onError: () => {
+                Alert.alert(t('joinGroupError'), t('loadInvitationErrorHint'));
+                planGroupQuery.refetch();
               },
             },
           );

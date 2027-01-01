@@ -776,6 +776,39 @@ export type Database = {
           },
         ];
       };
+      plan_group_removed_members: {
+        Row: {
+          group_id: string;
+          removed_at: string;
+          user_id: string;
+        };
+        Insert: {
+          group_id: string;
+          removed_at?: string;
+          user_id: string;
+        };
+        Update: {
+          group_id?: string;
+          removed_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'plan_group_removed_members_group_id_fkey';
+            columns: ['group_id'];
+            isOneToOne: false;
+            referencedRelation: 'plan_groups';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'plan_group_removed_members_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       plan_groups: {
         Row: {
           completed_days: number | null;
@@ -2566,6 +2599,10 @@ export type Database = {
       published_plan_days_have_scripture_references: {
         Args: { p_plan_id: string };
         Returns: boolean;
+      };
+      remove_plan_group_member: {
+        Args: { p_group_id: string; p_user_id: string };
+        Returns: undefined;
       };
       report_plan: {
         Args: { p_plan_id: string; p_reason: string };

@@ -6,6 +6,7 @@ export const NOTIFICATION_TYPES = {
   FRIEND_REQUEST: 'friend_request',
   PRAYER_ENCOURAGEMENT: 'prayer_encouragement',
   GROUP_DAY_COMPLETED: 'group_day_completed',
+  PLAN_GROUP_REMOVED: 'plan_group_removed',
 } as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[keyof typeof NOTIFICATION_TYPES];
