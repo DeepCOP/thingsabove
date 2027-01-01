@@ -9,7 +9,6 @@ import {
   fetchPlanGroupInvitation,
   fetchPlanGroupInvitationMembers,
   fetchPlanGroupMembers,
-  fetchPlanGroupRemovedUserIds,
 } from '../api/groupQueries';
 
 export function usePlanGroup(groupId: string) {
@@ -31,15 +30,6 @@ export function usePlanGroupMembers(groupId: string) {
   });
 }
 
-export function usePlanGroupRemovedUserIds(groupId: string) {
-  const { session } = useAuth();
-  return useQuery({
-    queryKey: ['plan_group_removed_user_ids', groupId, session?.user.id ?? 'guest'],
-    enabled: !!groupId,
-    queryFn: async () => await fetchPlanGroupRemovedUserIds({ groupId }),
-  });
-}
-
 export function useRemovePlanGroupMember(groupId: string) {
   const qc = useQueryClient();
 
@@ -50,7 +40,6 @@ export function useRemovePlanGroupMember(groupId: string) {
       Promise.all([
         qc.invalidateQueries({ queryKey: ['plan_group_members', groupId] }),
         qc.invalidateQueries({ queryKey: ['plan_group_invitation_members', groupId] }),
-        qc.invalidateQueries({ queryKey: ['plan_group_removed_user_ids', groupId] }),
         qc.invalidateQueries({ queryKey: groupProgressKey(groupId) }),
       ]),
   });

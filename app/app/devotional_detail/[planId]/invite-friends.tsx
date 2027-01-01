@@ -7,7 +7,7 @@ import { useCreatePlanGroup } from '@/src/hooks/useCreatePlanGroup';
 import { useFetchDevotionalPlanById } from '@/src/hooks/useDevotionalPlans';
 import { useFriends } from '@/src/hooks/useFriends';
 import { useInviteFriends } from '@/src/hooks/useInviteFriends';
-import { usePlanGroupMembers, usePlanGroupRemovedUserIds } from '@/src/hooks/usePlanGroup';
+import { usePlanGroupMembers } from '@/src/hooks/usePlanGroup';
 import { useProfile } from '@/src/hooks/useProfile';
 import { EMPTY_INVITE_LINK_SETUP, type InviteLinkSetup } from '@/src/lib/focusedMode';
 import { buildPlanInvitationMessage } from '@/src/lib/planShare';
@@ -44,7 +44,6 @@ export default function InviteFriends() {
   const viewerProfileQuery = useProfile(session?.user?.id);
   const inviteFriendsToExistingGroup = useInviteFriends(currentGroupId ?? '');
   const planGroupMembersQuery = usePlanGroupMembers(currentGroupId ?? '');
-  const removedUserIdsQuery = usePlanGroupRemovedUserIds(currentGroupId ?? '');
   const [selected, setSelected] = useState<string[]>([]);
   const insets = useSafeAreaInsets();
   const createPlanGroupMutation = useCreatePlanGroup();
@@ -54,7 +53,7 @@ export default function InviteFriends() {
   if (
     planQuery.isLoading ||
     friendsQuery.isLoading ||
-    (!!groupId && (planGroupMembersQuery.isLoading || removedUserIdsQuery.isLoading))
+    (!!groupId && planGroupMembersQuery.isLoading)
   ) {
     return (
       <LoadingSpinner style={{ marginTop: 30 }} ViewStyles={{ paddingBottom: insets.bottom }} />
@@ -63,10 +62,7 @@ export default function InviteFriends() {
 
   const friends =
     friendsQuery.data?.filter((friend) => {
-      return (
-        !planGroupMembersQuery.data?.some((member) => member.user_id === friend.id) &&
-        !removedUserIdsQuery.data?.includes(friend.id)
-      );
+      return !planGroupMembersQuery.data?.some((member) => member.user_id === friend.id);
     }) || [];
 
   const toggle = (id: string) => {

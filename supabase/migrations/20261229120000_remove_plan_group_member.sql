@@ -1,5 +1,6 @@
 -- The group owner can remove someone from a plan group. The removal is remembered,
--- so the person cannot return through the invite link, a new invite or a direct insert.
+-- so the person cannot return through the invite link, another member's invite or a direct
+-- insert. Only a new invite from the owner lets them back in.
 create table if not exists public.plan_group_removed_members (
   group_id uuid not null references public.plan_groups(id) on delete cascade,
   user_id uuid not null references public.profiles(id) on delete cascade,
@@ -148,7 +149,8 @@ $$;
 revoke all on function public.remove_plan_group_member(uuid, uuid) from public, anon;
 grant execute on function public.remove_plan_group_member(uuid, uuid) to authenticated;
 
--- Skip removed people instead of failing the whole batch, and do not notify them.
+-- An invite from the owner lets removed people back in. When another member invites, removed
+-- people are skipped instead of failing the whole batch, and are not notified.
 create or replace function public.add_user_to_existing_plan_group(
   p_group_id uuid,
   p_friends_ids uuid[]
@@ -198,6 +200,12 @@ begin
       and removed.user_id = auth.uid()
   ) then
     raise exception 'You can no longer invite others to this plan group';
+  end if;
+
+  if v_created_by = auth.uid() then
+    delete from public.plan_group_removed_members
+    where group_id = p_group_id
+      and user_id = any(p_friends_ids);
   end if;
 
   select coalesce(array_agg(invitee.user_id), '{}'::uuid[])

@@ -151,18 +151,6 @@ export const fetchPlanGroupMembers = async ({ groupId }: { groupId: string }) =>
   );
 };
 
-/** Only the group owner can read these; everyone else gets an empty list. */
-export const fetchPlanGroupRemovedUserIds = async ({ groupId }: { groupId: string }) => {
-  const { data, error } = await supabase
-    .from('plan_group_removed_members')
-    .select('user_id')
-    .eq('group_id', groupId);
-
-  if (error) throw error;
-
-  return data.map((row) => row.user_id);
-};
-
 export const fetchPlanDayComments = async ({
   planId,
   dayId,
